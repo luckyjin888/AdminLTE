@@ -1,0 +1,374 @@
+AdminLTE 刻意維持精簡的相依套件。它不會把所有表單元件或圖表函式庫都打包進來，而是推薦在需要時再加入成熟的第三方工具。以下列出的函式庫均採 MIT 授權、持續維護，且不依賴 jQuery。
+
+每個章節都提供 CDN 載入方式與最基本的 JavaScript 整合範例。若使用打包工具，也可以改用 npm 安裝。
+
+> **關於版本號：** 範例中的 CDN 網址固定指定版本，方便重現相同結果。第三方套件會獨立於 AdminLTE 發布新版本。正式環境使用前，請先查看各套件官方網站確認最新版本；長期使用時，也可考慮自行託管檔案。
+
+##### 表單元件
+
+###### 日期與時間選擇器 — Flatpickr
+
+[Flatpickr](https://flatpickr.js.org/) 是輕量、無額外相依性的日期與時間選擇器。
+
+```html
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr@4.6.13/dist/flatpickr.min.css" />
+<script src="https://cdn.jsdelivr.net/npm/flatpickr@4.6.13"></script>
+<input type="text" class="form-control" id="datepicker" placeholder="選擇日期" />
+<script>
+  flatpickr("#datepicker", {
+    altInput: true,
+    altFormat: "Y年n月j日",
+    dateFormat: "Y-m-d"
+  })
+</script>
+```
+
+支援日期區間、僅時間、多日期選擇，並內建多國語系。
+
+###### 多選與標籤輸入 — Tom Select
+
+[Tom Select](https://tom-select.js.org/) 是以原生 JavaScript 重寫的 Selectize。適合可搜尋下拉選單、標籤輸入及遠端資料自動完成。
+
+```html
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/tom-select@2.7.0/dist/css/tom-select.bootstrap5.min.css" />
+<script src="https://cdn.jsdelivr.net/npm/tom-select@2.7.0/dist/js/tom-select.complete.min.js"></script>
+<select id="tags" class="form-control" multiple placeholder="選擇標籤">
+  <option value="design">設計</option><option value="dev">開發</option><option value="qa">測試</option>
+</select>
+<script>new TomSelect("#tags", { plugins: ["remove_button"] })</script>
+```
+
+套件提供符合 Bootstrap 表單外觀的 `tom-select.bootstrap5.min.css` 主題。
+
+**遠端資料：** 若選項來自資料庫，可在 `load()` 中執行 fetch。Tom Select 會透過 `loadThrottle` 控制請求頻率（預設 300 毫秒），`virtual_scroll` 外掛則可在使用者捲動選單時分頁載入資料。
+
+```js
+let inFlight = null
+new TomSelect("#reviewer", {
+  valueField: "id",
+  labelField: "name",
+  searchField: ["name"],
+  loadThrottle: 300,
+  plugins: ["virtual_scroll"],
+  firstUrl: (query) => `/api/users?q=${encodeURIComponent(query)}&page=1`,
+  load(query, callback) {
+    inFlight?.abort()
+    inFlight = new AbortController()
+    fetch(this.getUrl(query), { signal: inFlight.signal })
+      .then((response) => response.json())
+      .then((json) => {
+        if (json.next) this.setNextUrl(query, json.next)
+        callback(json.results)
+      })
+      .catch((error) => { if (error.name !== "AbortError") callback() })
+  }
+})
+```
+
+`forms/advanced.html` 示範了相同做法，使用時只要把測試端點換成自己的 API。
+
+###### 從 Select2 遷移
+
+[Select2](https://select2.org/) 仍有維護，但它是 jQuery 外掛，UMD 版本必須載入 jQuery，也沒有不依賴 jQuery 的官方版本。因此 AdminLTE 4 優先推薦 Tom Select；兩者功能相近，而 Tom Select 不需要額外載入 jQuery，體積也更小。
+
+| Select2 | Tom Select |
+|---|---|
+| `$("#x").select2()` | `new TomSelect("#x")` |
+| `tags: true` | `create: true` |
+| `allowClear: true` | `plugins: ["clear_button"]` |
+| `closeOnSelect: false` | `closeAfterSelect: false` |
+| `maximumSelectionLength: 3` | `maxItems: 3` |
+| `minimumInputLength: 2` | `shouldLoad: (q) => q.length >= 2` |
+| `ajax: { url, delay: 250 }` | `load(query, callback)` + `loadThrottle: 250` |
+| `templateResult` / `templateSelection` | `render: { option, item }` |
+| `val("2").trigger("change")` | `ts.setValue("2")` |
+| `val()` | `ts.getValue()` |
+| `select2:select` | `ts.on("item_add", fn)` |
+| `select2("open")` | `ts.open()` |
+| `select2("destroy")` | `ts.destroy()` |
+
+可在 [進階表單元件示範](../forms/advanced.html#select2) 查看可執行的對照範例。
+
+###### Select2 相容外觀主題
+
+有些專案暫時無法移除 Select2，例如既有 ERP 有大量伺服器產生的表單，或其他廠商的外掛已經依賴它。AdminLTE 不會打包 Select2 或 jQuery，但提供**純 CSS 相容主題**，讓自行載入的 Select2 使用 Bootstrap 5.3 的表單尺寸、焦點外框、驗證狀態與深色模式。
+
+- 檔案：`dist/css/adminlte-select2.css`，另有壓縮版與 RTL 版本。
+- 不含 JavaScript，也不含 jQuery；需自行選擇載入。
+- 請放在 Select2 自己的 CSS 之後。
+
+```html
+<link rel="stylesheet" href="path/to/adminlte.min.css" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/select2@4.2.0/dist/css/select2.min.css" />
+<link rel="stylesheet" href="path/to/adminlte-select2.min.css" />
+<select id="country" class="form-select">
+  <option value="">選擇國家…</option><option value="lv">拉脫維亞</option>
+</select>
+<script src="https://cdn.jsdelivr.net/npm/jquery@4.1.0/dist/jquery.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/select2@4.2.0/dist/js/select2.min.js"></script>
+<script>$("#country").select2({ width: "100%" })</script>
+```
+
+主題會處理高度與內距、大小尺寸、焦點樣式、深色模式、驗證狀態、多選標籤、輸入群組、Modal 中的下拉層級及 RTL。它只負責外觀；Select2 本身的錯誤仍須由 Select2 專案處理。官方 Vue、React、Django、Laravel 等整合版本也無法直接使用 jQuery 外掛。
+
+若使用打包工具，可在 Select2 CSS 之後匯入：
+
+```js
+import "admin-lte/dist/css/adminlte.min.css"
+import "select2/dist/css/select2.min.css"
+import "admin-lte/dist/css/adminlte-select2.min.css"
+```
+
+若自行編譯 Sass，請在 AdminLTE 之後匯入 `src/scss/compat/select2`。
+
+###### 範圍滑桿 — noUiSlider
+
+[noUiSlider](https://refreshless.com/nouislider/) 不依賴其他套件，支援單一滑塊、區間及多個控制點。
+
+```html
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/nouislider@15.8.1/dist/nouislider.min.css" />
+<script src="https://cdn.jsdelivr.net/npm/nouislider@15.8.1/dist/nouislider.min.js"></script>
+<div id="slider"></div>
+<script>
+  noUiSlider.create(document.getElementById("slider"), {
+    start: [20, 80], connect: true, range: { min: 0, max: 100 }
+  })
+</script>
+```
+
+###### 色彩選擇器 — Pickr
+
+[Pickr](https://github.com/Simonwep/pickr) 是外觀簡潔、支援多種主題的色彩選擇器。
+
+```html
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@simonwep/pickr@1.10.3/dist/themes/classic.min.css" />
+<script src="https://cdn.jsdelivr.net/npm/@simonwep/pickr@1.10.3/dist/pickr.min.js"></script>
+<div id="color-picker"></div>
+<script>
+  Pickr.create({
+    el: "#color-picker", theme: "classic", default: "#0d6efd",
+    components: { preview: true, opacity: true, hue: true, interaction: { input: true, save: true } }
+  })
+</script>
+```
+
+###### 輸入遮罩 — IMask
+
+[IMask](https://imask.js.org/) 可處理電話、信用卡、日期、貨幣等具有固定格式的輸入。
+
+```html
+<script src="https://cdn.jsdelivr.net/npm/imask@7.6.1/dist/imask.min.js"></script>
+<input class="form-control" id="phone" placeholder="(123) 456-7890" />
+<script>IMask(document.getElementById("phone"), { mask: "(000) 000-0000" })</script>
+```
+
+##### 檔案處理
+
+###### 檔案上傳 — Dropzone
+
+[Dropzone](https://www.dropzone.dev/) 是常見的拖放式上傳工具。第 6 版改用原生 JavaScript，不再需要 jQuery。
+
+```html
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/dropzone@6.3.5/dist/dropzone.css" />
+<script src="https://cdn.jsdelivr.net/npm/dropzone@6.3.5/dist/dropzone-min.js"></script>
+<form action="/upload" class="dropzone" id="uploader"></form>
+<script>
+  Dropzone.autoDiscover = false
+  new Dropzone("#uploader", { paramName: "file", maxFilesize: 5 })
+</script>
+```
+
+###### 檔案上傳 — FilePond
+
+[FilePond](https://pqina.nl/filepond/) 是較新式的替代方案，介面精緻，並可透過外掛加入圖片預覽、驗證與 EXIF 等功能。
+
+```html
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/filepond@4.32.14/dist/filepond.min.css" />
+<script src="https://cdn.jsdelivr.net/npm/filepond@4.32.14/dist/filepond.min.js"></script>
+<input type="file" class="filepond" />
+<script>FilePond.create(document.querySelector(".filepond"), { allowMultiple: true })</script>
+```
+
+##### 富文字與 Markdown 編輯器
+
+###### 富文字 — Quill
+
+[Quill](https://quilljs.com/) 是支援良好、模組化且不依賴其他套件的開源所見即所得編輯器。
+
+```html
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/quill@2.0.3/dist/quill.snow.css" />
+<script src="https://cdn.jsdelivr.net/npm/quill@2.0.3/dist/quill.js"></script>
+<div id="editor" style="height: 12rem;"></div>
+<script>
+  new Quill("#editor", { theme: "snow", placeholder: "開始編輯內容…" })
+</script>
+```
+
+###### Markdown — EasyMDE
+
+[EasyMDE](https://github.com/Ionaru/easy-markdown-editor) 是持續維護的 SimpleMDE 分支，保留相近的外觀與 API。
+
+```html
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/easymde@2.21.0/dist/easymde.min.css" />
+<script src="https://cdn.jsdelivr.net/npm/easymde@2.21.0/dist/easymde.min.js"></script>
+<textarea id="markdown"></textarea>
+<script>new EasyMDE({ element: document.getElementById("markdown") })</script>
+```
+
+###### 所見即所得與 Markdown — Toast UI Editor
+
+[Toast UI Editor](https://ui.toast.com/tui-editor) 同時支援 Markdown 與所見即所得模式，適合讓使用者自行選擇編輯方式。
+
+```html
+<link rel="stylesheet" href="https://uicdn.toast.com/editor/latest/toastui-editor.min.css" />
+<script src="https://uicdn.toast.com/editor/latest/toastui-editor-all.min.js"></script>
+<div id="md-editor"></div>
+<script>
+  new toastui.Editor({
+    el: document.getElementById("md-editor"),
+    height: "20rem", initialEditType: "markdown", previewStyle: "vertical"
+  })
+</script>
+```
+
+##### 圖表
+
+###### Chart.js
+
+[Chart.js](https://www.chartjs.org/)（MIT 授權）是 AdminLTE 儀表板與 `charts/chartjs.html` 展示頁使用的圖表函式庫。它以 Canvas 繪圖，支援動畫與響應式版面，內建折線、面積、長條、環圈、圓餅、極區、雷達、散佈及氣泡圖。
+
+```html
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.6.2/dist/chart.umd.min.js"></script>
+<div style="position: relative; height: 300px">
+  <canvas id="bar-chart" role="img" aria-label="每季營收"></canvas>
+</div>
+<script>
+  new Chart(document.getElementById("bar-chart"), {
+    type: "bar",
+    data: {
+      labels: ["第一季", "第二季", "第三季", "第四季"],
+      datasets: [{ label: "營收", data: [120, 190, 170, 230] }]
+    },
+    options: { maintainAspectRatio: false }
+  })
+</script>
+```
+
+示範頁會使用 AdminLTE CSS 變數設定字型、文字、格線、提示框與圖例，並在色彩模式變更時即時更新。可參考[讓圖表跟隨深色模式](recipes.html#讓圖表跟隨深色模式)，將設定複製到自己的頁面。
+
+##### 資料表格
+
+###### Tabulator
+
+[Tabulator](https://tabulator.info/) 是不依賴 jQuery 的資料表格工具，也是 `tables/data.html` 示範頁使用的套件。內建排序、篩選、分頁、編輯及匯出。
+
+```html
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/tabulator-tables@6.7.1/dist/css/tabulator_bootstrap5.min.css" />
+<script src="https://cdn.jsdelivr.net/npm/tabulator-tables@6.7.1/dist/js/tabulator.min.js"></script>
+<div id="table"></div>
+<script>
+  new Tabulator("#table", {
+    data: [{ id: 1, name: "Alice", role: "Admin" }],
+    layout: "fitColumns", pagination: true, paginationSize: 10,
+    columns: [
+      { title: "編號", field: "id", width: 60 },
+      { title: "姓名", field: "name", headerFilter: "input" },
+      { title: "角色", field: "role" }
+    ]
+  })
+</script>
+```
+
+##### 行事曆
+
+###### FullCalendar
+
+[FullCalendar](https://fullcalendar.io/) 是 `pages/calendar.html` 使用的行事曆。支援拖放排程、多種檢視、重複事件，並採 MIT 授權。
+
+```html
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/fullcalendar@7.1.5/skeleton.css" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fullcalendar/bootstrap5@7.1.5/theme.css" />
+<script src="https://cdn.jsdelivr.net/npm/fullcalendar@7.1.5/all/global.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@fullcalendar/bootstrap5@7.1.5/global.min.js"></script>
+<div id="calendar"></div>
+<script>
+  new FullCalendar.Calendar(document.getElementById("calendar"), {
+    initialView: "dayGridMonth",
+    headerToolbar: { start: "prev,next today", center: "title", end: "dayGridMonth,timeGridWeek,listWeek" },
+    events: [{ title: "團隊晨會", start: "2026-06-01" }]
+  }).render()
+</script>
+```
+
+##### 地圖
+
+###### jsVectorMap
+
+[jsVectorMap](https://github.com/themustafaomar/jsvectormap) 是不依賴其他套件的地圖工具，可繪製分級設色地圖、標記、區域點擊事件，以及世界地圖與各國資料。
+
+```html
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/jsvectormap@1.7.0/dist/jsvectormap.min.css" />
+<script src="https://cdn.jsdelivr.net/npm/jsvectormap@1.7.0/dist/jsvectormap.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jsvectormap@1.7.0/dist/maps/world.js"></script>
+<div id="map" style="height: 20rem;"></div>
+<script>
+  new jsVectorMap({
+    selector: "#map", map: "world",
+    markers: [{ name: "里加", coords: [56.95, 24.11] }]
+  })
+</script>
+```
+
+##### 拖放排序
+
+###### SortableJS
+
+[SortableJS](https://sortablejs.github.io/Sortable/) 用於 Kanban 看板示範。支援清單重新排序、跨清單拖放，也適合觸控裝置。
+
+```html
+<script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.7/Sortable.min.js"></script>
+<ul id="list" class="list-group">
+  <li class="list-group-item">項目 1</li>
+  <li class="list-group-item">項目 2</li>
+  <li class="list-group-item">項目 3</li>
+</ul>
+<script>new Sortable(document.getElementById("list"), { animation: 150 })</script>
+```
+
+##### 燈箱與圖片檢視器
+
+###### GLightbox
+
+[GLightbox](https://biati-digital.github.io/glightbox/) 是原生 JavaScript 燈箱，可檢視圖片、影片及頁面內嵌內容。
+
+```html
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/glightbox@3.3.1/dist/css/glightbox.min.css" />
+<script src="https://cdn.jsdelivr.net/npm/glightbox@3.3.1/dist/js/glightbox.min.js"></script>
+<a href="image-large.jpg" class="glightbox"><img src="image-thumb.jpg" alt="點擊放大圖片" /></a>
+<script>GLightbox()</script>
+```
+
+##### 圖示函式庫
+
+AdminLTE 預設提供 [Bootstrap Icons](https://icons.getbootstrap.com/)，採 SVG 格式，約有 1,900 個圖示，示範頁也大量使用。若需要更多圖示，以下函式庫都能與 AdminLTE 一起使用：
+
+| 函式庫 | 圖示數量 | 說明 |
+|---|---:|---|
+| [Bootstrap Icons](https://icons.getbootstrap.com/) | 1,900+ | 預設圖示、SVG、MIT |
+| [Lucide](https://lucide.dev/) | 1,500+ | 現代風格、SVG、ISC，線條一致 |
+| [Tabler Icons](https://tabler.io/icons) | 5,800+ | MIT，免費圖示種類豐富 |
+| [Material Symbols](https://fonts.google.com/icons) | 3,500+ | Google，Apache 2.0，可變字型 |
+| [FontAwesome Free](https://fontawesome.com/icons) | 2,000+ 免費 | 常見圖示，字型形式 |
+| [Phosphor](https://phosphoricons.com/) | 6,000+ | MIT，提供六種粗細 |
+
+這些圖示可以混合使用。
+
+##### 關於打包與部署
+
+上面的範例使用 jsDelivr CDN，方便直接複製。正式環境建議考慮：
+
+1. **使用 npm 與打包工具**（Vite、Webpack、Rollup）：方便移除未使用程式碼並鎖定版本。
+2. **自行託管壓縮檔：** 避免 CDN 故障成為服務中斷原因。
+3. **使用附有完整性雜湊的 CDN：** 適合原型與示範專案。
+
+AdminLTE 不會把這些函式庫全部打包進核心；保持框架輕量正是設計目的。只加入專案真正需要的工具即可。
