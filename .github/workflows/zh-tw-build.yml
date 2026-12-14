@@ -31,6 +31,8 @@ jobs:
             test -s "dist/zh-TW/docs/$page.html"
             grep -q '<html lang="zh-TW">' "dist/zh-TW/docs/$page.html"
           done
+          test -s "dist/zh-TW/docs/javascript/layout.html"
+          grep -q '<html lang="zh-TW">' "dist/zh-TW/docs/javascript/layout.html"
           for page in miscellaneous info-box small-box card alerts callout ribbons main-sidebar progress accordion toasts direct-chat main-header sidebar-menu timeline tooltips-popovers; do
             test -s "dist/zh-TW/docs/components/$page.html"
           done
