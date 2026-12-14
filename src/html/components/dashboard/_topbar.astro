@@ -11,6 +11,10 @@ const deploymentPath = depth === 0 ? './' : '../'.repeat(depth);
 const { path } = Astro.props
 const htmlPath = path ? convertPathToHtml(path) : ""
 const isDocsPage = pathname.includes("/docs/")
+const translatedDocs = ["/docs/introduction.html", "/docs/getting-started.html", "/docs/browser-support.html", "/docs/color-mode.html"]
+const currentDocsRoute = translatedDocs.find((route) => pathname.endsWith(route))
+const zhTWHref = currentDocsRoute ? pathname.replace(currentDocsRoute, "/zh-TW" + currentDocsRoute) : htmlPath + "/zh-TW.html"
+const hasZhTWPage = Boolean(currentDocsRoute)
 ---
 
 <!--begin::Header-->
@@ -258,7 +262,7 @@ const isDocsPage = pathname.includes("/docs/")
           <li><a class="dropdown-item" href="#" hreflang="fr">Français</a></li>
           <li><a class="dropdown-item" href="#" hreflang="de">Deutsch</a></li>
           <li><a class="dropdown-item" href="#" hreflang="ar">العربية</a></li>
-          <li><a class="dropdown-item" href={htmlPath + "/zh-TW.html"} hreflang="zh-TW">繁體中文</a></li>
+          <li><a class="dropdown-item" href={zhTWHref} hreflang="zh-TW">{hasZhTWPage ? "繁體中文" : "繁體中文（儀表板示範）"}</a></li>
         </ul>
       </li>
       <!--end::Language Menu-->
