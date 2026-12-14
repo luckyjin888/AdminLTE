@@ -1,0 +1,123 @@
+Ribbon 是一條斜向橫幅，固定在卡片或其他容器的角落，常用來標示「新品」、「特價」、「Beta」或「精選」。Bootstrap 5 沒有內建 Ribbon，因此 AdminLTE 4 使用純 CSS 提供這個元件。它不需要 JavaScript，顏色可以使用 Bootstrap 的 .text-bg-* 工具類別，並且會在 RTL 版面自動鏡像翻轉。[Ribbon 示範頁](../../../UI/ribbons.html)展示了完整寬度卡片上的各種色彩。
+
+##### 基本範例
+
+把 .ribbon-wrapper 和裡面的 .ribbon 放在卡片的第一個子元素。外層容器會裁切橫幅，內層橫幅則放置文字。
+
+~~~html
+<div class="card mb-0">
+  <div class="ribbon-wrapper">
+    <div class="ribbon text-bg-primary">新品</div>
+  </div>
+  <div class="card-body">
+    <h5 class="mb-1">入門方案</h5>
+    <p class="card-text mb-0 pe-4">五個專案、一位使用者、社群支援。</p>
+  </div>
+</div>
+~~~
+
+##### 色彩
+
+任何 .text-bg-* 工具類別都可以為橫幅上色，並在淺色和深色模式中自動選擇容易閱讀的文字顏色。如果沒有指定顏色，橫幅會使用 --bs-secondary-bg 背景和 --bs-emphasis-color 文字。
+
+~~~html
+<div class="ribbon-wrapper"><div class="ribbon text-bg-primary">新品</div></div>
+<div class="ribbon-wrapper"><div class="ribbon text-bg-success">特價</div></div>
+<div class="ribbon-wrapper"><div class="ribbon text-bg-warning">Beta</div></div>
+<div class="ribbon-wrapper"><div class="ribbon text-bg-danger">熱門</div></div>
+<div class="ribbon-wrapper"><div class="ribbon text-bg-info">即將推出</div></div>
+<div class="ribbon-wrapper"><div class="ribbon text-bg-dark">專業版</div></div>
+<div class="ribbon-wrapper"><div class="ribbon text-bg-secondary">草稿</div></div>
+<div class="ribbon-wrapper"><div class="ribbon">一般</div></div>
+~~~
+
+##### 尺寸
+
+在外層容器加入 .ribbon-lg 或 .ribbon-xl，可以放大角落區域和文字，讓較長的標籤有更多空間。
+
+~~~html
+<div class="ribbon-wrapper">
+  <div class="ribbon text-bg-primary">新品</div>
+</div>
+<div class="ribbon-wrapper ribbon-lg">
+  <div class="ribbon text-bg-success">熱門商品</div>
+</div>
+<div class="ribbon-wrapper ribbon-xl">
+  <div class="ribbon text-bg-danger">超值推薦</div>
+</div>
+~~~
+
+| 外層類別 | 角落尺寸 | 文字大小 |
+|---|---|---|
+| .ribbon-wrapper | 70px | .8rem |
+| .ribbon-wrapper.ribbon-lg | 110px | 1rem |
+| .ribbon-wrapper.ribbon-xl | 145px | 1.25rem |
+
+標籤請盡量簡短。橫幅會被裁切在角落，預設尺寸大約只能完整顯示 64px，約等於六個字元。太長的標籤會以省略號截斷，不會自動換行。
+
+##### 放在卡片以外
+
+外層容器會相對於最近一個具有定位的祖先元素放置。.card 本身已經設定定位，因此可以直接使用。若要放在其他容器，請加入 .position-relative；如果容器有圓角，也請加入 .overflow-hidden，讓橫幅沿著圓角裁切。
+
+~~~html
+<div class="position-relative overflow-hidden rounded border bg-body-tertiary p-4" style="min-height: 9rem">
+  <div class="ribbon-wrapper">
+    <div class="ribbon text-bg-warning">
+      <a href="#">優惠</a>
+    </div>
+  </div>
+  <h5>任何具有定位的元素</h5>
+  <p class="mb-0 pe-5">橫幅可以放入連結。連結會沿用工具類別的色彩，因此在兩種色彩模式下都能清楚閱讀。</p>
+</div>
+~~~
+
+如果放在卡片內，外層容器會複製卡片右上角的圓角設定，讓橫幅與圓角卡片保持一致。
+
+##### 類別與自訂屬性
+
+| 類別 | 說明 |
+|---|---|
+| .ribbon-wrapper | 裁切用的正方形容器，絕對定位在 top: 0、right: 0；RTL 版面會鏡像翻轉，z-index 為 1。 |
+| .ribbon | 橫幅本體：大寫、置中、單行文字，並旋轉 45 度。 |
+| .ribbon-lg、.ribbon-xl | 尺寸修飾類別，應加在外層容器，不是 .ribbon 本身。 |
+| .ribbon a | 連結會沿用橫幅文字色彩，並移除底線。 |
+
+外層容器設定三個自訂屬性，因此只要覆寫這些值，就能一次調整整個橫幅尺寸：
+
+| 屬性 | 預設值 | 說明 |
+|---|---|---|
+| --lte-ribbon-size | 70px | 裁切正方形的邊長。 |
+| --lte-ribbon-width | 91px（尺寸的 1.3 倍） | 橫幅長度，請搭配尺寸一起設定。 |
+| --lte-ribbon-font-size | .8rem | 標籤文字大小。 |
+
+~~~css
+.ribbon-wrapper.ribbon-custom {
+  --lte-ribbon-size: 90px;
+  --lte-ribbon-width: 117px;
+  --lte-ribbon-font-size: .9rem;
+}
+~~~
+
+如果使用 Sass 建置 AdminLTE，預設值來自 $lte-ribbon-size、$lte-ribbon-size-lg、$lte-ribbon-size-xl、對應的 -font-size 變數，以及 $lte-ribbon-padding、$lte-ribbon-font-weight 和 $lte-ribbon-shadow。
+
+##### 使用時要注意
+
+- **橫幅會遮住角落。** 外層容器位於卡片內容上方，並會接收該區域的點擊事件。不要把卡片工具列、選單或徽章放在同一個角落。請像範例一樣，為卡片標題區加入 .pe-4 或更大的右側內距。
+- **每個容器只放一個。** 第二個橫幅會與第一個重疊。
+- **RTL 版面。** 角落位置和旋轉方向都會自動鏡像，不需要額外 HTML 標記。
+
+##### 無障礙設計
+
+- 橫幅是一般文字，會依照 HTML 文件順序被讀取。由於外層容器使用絕對定位，即使把它放在卡片內容之後，畫面仍會顯示在角落。這樣螢幕閱讀器就會在讀完卡片內容後才讀到「新品」。請依照訊息的重要性安排 HTML 順序。
+- 長標籤可能被截斷，因此重要資訊也要放在卡片正文中。
+- 橫幅內的連結必須有清楚的名稱，和一般連結相同。不要只使用「點擊」這種沒有說明的文字。
+
+##### 從 AdminLTE 3 升級
+
+HTML 結構和尺寸類別都相同，只有顏色類別需要變更：
+
+| 項目 | AdminLTE 3 | AdminLTE 4 |
+|---|---|---|
+| 顏色 | .ribbon.bg-primary | .ribbon.text-bg-primary，並且會自動設定文字色彩 |
+| 文字大小 | 在 .ribbon 上使用 .text-lg | 在外層容器使用 .ribbon-lg 或 .ribbon-xl，或設定 --lte-ribbon-font-size |
+| 定位父層 | position-relative | 相同；.card 本身已經有定位 |
