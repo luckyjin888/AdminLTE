@@ -9,7 +9,7 @@ const pathSegments = pathname.split("/").filter((segment) => segment !== "")
 const depth = pathSegments.length > 0 ? pathSegments.length - 1 : 0
 const rootPath = depth === 0 ? "./" : "../".repeat(depth)
 const docsPath = "../".repeat(Math.max(0, depth - 1)) + "docs/"
-const componentPages = ["miscellaneous", "info-box", "small-box", "card", "alerts"]
+const componentPages = ["miscellaneous", "info-box", "small-box", "card", "alerts", "callout"]
 const englishHref = componentPages.includes(page) ? rootPath + "docs/components/" + page + ".html" : rootPath + "docs/" + page + ".html"
 ---
 
@@ -118,6 +118,13 @@ const englishHref = componentPages.includes(page) ? rootPath + "docs/components/
                   <p>通知訊息</p>
                 </a>
               </li>
+              <li class="nav-item">
+                <a href={docsPath + "components/callout.html"} class:list={["nav-link", page === "callout" && "active"]}>
+                  <i class="nav-icon bi bi-info-circle"></i>
+                  <p>提示區塊</p>
+                </a>
+              </li>
+
 
               <li class="nav-item">
                 <a href={docsPath + "components/info-box.html"} class:list={["nav-link", page === "info-box" && "active"]}>
