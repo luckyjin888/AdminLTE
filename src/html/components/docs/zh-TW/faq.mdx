@@ -1,0 +1,51 @@
+# 常見問題
+
+本頁整理安裝、相容性、整合與自訂時最常遇到的問題。
+
+## AdminLTE 是什麼？
+
+AdminLTE 是以 Bootstrap 5.3 為基礎的免費後台管理介面 HTML 範本，採用 MIT 授權。它提供頁面結構、樣式與 JavaScript 互動元件；它不是完整的後端框架，也不會自動提供登入、資料庫或使用者權限系統。
+
+## 使用前需要安裝 Node.js 嗎？
+
+不一定。若直接使用 CDN，可以在 HTML 中加入 CSS 與 JavaScript 連結，不必安裝 npm 或執行建置。若要修改 SCSS 變數、整合到專案或管理依賴套件，建議使用 npm 工作流程。
+
+## AdminLTE 4 使用哪個 Bootstrap 版本？
+
+AdminLTE 4 以 Bootstrap 5.3 為基礎。請使用相容的 Bootstrap 5.3 版本；不要將 Bootstrap 4 或較舊的 Bootstrap 5 版本混在同一個頁面中。
+
+## 一定要使用 jQuery 嗎？
+
+不用。AdminLTE 4 的互動功能以原生 JavaScript 編寫，不需要 jQuery。若既有專案已經載入 jQuery，通常可以共存，但 AdminLTE 4 本身不依賴它。
+
+## 可以搭配 Laravel、Django 或 WordPress 嗎？
+
+可以。AdminLTE 是前端範本，可將 HTML 拆成對應框架的版面、導覽列與頁面模板，再自行連接路由、登入流程及資料。它不會自動建立這些後端功能。
+
+## 可以搭配 React 或 Vue 嗎？
+
+可以使用 AdminLTE 的 CSS 作為視覺基礎，再以 React 或 Vue 建立互動元件。若直接把會操作 DOM 的 AdminLTE JavaScript 元件交給 SPA 框架管理，可能與框架的畫面更新機制衝突。
+
+## 如何修改主要顏色？
+
+若使用 Sass，請在匯入 AdminLTE 前設定 Bootstrap 的 $primary 等變數，再重新編譯。若不使用建置流程，可參考[色彩系統](colors.html)文件中的預先定義色彩設定。
+
+## 如何啟用深色模式？
+
+請參考[色彩模式](color-mode.html)。AdminLTE 4 使用 Bootstrap 5.3 的色彩模式機制，通常透過 data-bs-theme 屬性控制明亮或深色外觀。
+
+## AdminLTE 4 是否包含會員登入和資料庫？
+
+不包含。範本中的登入、註冊或鎖定畫面主要是前端介面示例。正式網站仍須自行實作身分驗證、密碼雜湊、會話管理、權限檢查及資料庫存取。
+
+## 如何回報問題或參與貢獻？
+
+請先閱讀[如何貢獻](how-to-contribute.html)，確認問題是否已有人回報，再到 GitHub 專案提交 Issue 或 Pull Request。提交程式碼前，請執行專案提供的檢查與測試。
+
+## 從哪裡取得更多資訊？
+
+- [安裝方式](introduction.html)
+- [開始使用](getting-started.html)
+- [版本升級指南](migration.html)
+- [建議整合套件](integrations.html)
+- [色彩系統](colors.html)
