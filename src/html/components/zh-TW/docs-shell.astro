@@ -218,6 +218,12 @@ const englishHref = componentPages.includes(page) ? rootPath + "docs/components/
                   <p>版面結構藍圖</p>
                 </a>
               </li>
+              <li class="nav-item">
+                <a href={docsPath + "recipes.html"} class:list={["nav-link", page === "recipes" && "active"]}>
+                  <i class="nav-icon bi bi-journal-richtext"></i>
+                  <p>實用範例</p>
+                </a>
+              </li>
               <li class="nav-header">其他文件</li>
               <li class="nav-item">
                 <a href={rootPath + "docs/layout.html"} class="nav-link">
