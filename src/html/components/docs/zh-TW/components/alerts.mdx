@@ -1,0 +1,126 @@
+AdminLTE 4 沿用 Bootstrap 5 的 Alert 元件，沒有另外修改它的基本結構。以下的類別和 data-bs-* 屬性都來自 Bootstrap，AdminLTE 只負責套用樣式與色彩模式。AdminLTE 4 沒有新增專屬的 Alert CSS。本頁會介紹後台管理系統常用的做法，例如圖示、關閉通知，以及透過 JavaScript 新增訊息，也會說明從 AdminLTE 3 升級時的差異。完整清單請參考 [Bootstrap Alert 官方文件](https://getbootstrap.com/docs/5.3/components/alerts/)。
+
+##### 基本範例
+
+Alert 由 .alert、其中一個色彩類別，以及 role="alert" 組成。若要在通知中加入連結，請使用 .alert-link，連結就會採用通知的文字色彩。
+
+~~~html
+<div class="alert alert-primary" role="alert">
+  這是一則主要提示，包含 <a href="#" class="alert-link">範例連結</a>。
+</div>
+<div class="alert alert-secondary" role="alert">次要提示：一般資訊。</div>
+<div class="alert alert-success" role="alert">成功：變更已儲存。</div>
+<div class="alert alert-danger" role="alert">錯誤：無法處理這筆付款。</div>
+<div class="alert alert-warning" role="alert">注意：試用期將在三天後結束。</div>
+<div class="alert alert-info" role="alert">資訊：已有新版本可供使用。</div>
+<div class="alert alert-light" role="alert">淺色提示：一般備註。</div>
+<div class="alert alert-dark" role="alert">深色提示：需要特別注意的訊息。</div>
+~~~
+
+每種色彩都會設定淡色背景、邊框和相同主題色系的文字。切換到 data-bs-theme="dark" 時，所有色彩也會自動調整。
+
+##### 圖示與標題
+
+可以使用 .d-flex，讓圖示和文字並排。較長的訊息可以使用 .alert-heading 加上段落。圖示只是裝飾，應從輔助科技中隱藏，並在文字開頭寫出狀態，例如「成功」或「注意」。
+
+~~~html
+<div class="alert alert-success d-flex align-items-center" role="alert">
+  <i class="bi bi-check-circle-fill flex-shrink-0 me-2" aria-hidden="true"></i>
+  <div>成功：報表已匯出。</div>
+</div>
+<div class="alert alert-warning" role="alert">
+  <h4 class="alert-heading fs-5"><i class="bi bi-exclamation-triangle-fill me-2" aria-hidden="true"></i>儲存空間即將用完</h4>
+  <p>你已使用方案容量的 92%。達到 100% 後將無法繼續上傳。</p>
+  <hr>
+  <p class="mb-0">請刪除舊的匯出檔，或<a href="#" class="alert-link">升級你的方案</a>。</p>
+</div>
+~~~
+
+##### 可關閉的通知
+
+在 Alert 上加入 .alert-dismissible、.fade 和 .show，再把帶有 data-bs-dismiss="alert" 的 .btn-close 按鈕放在最後。使用者點擊後，Bootstrap JavaScript 就會移除通知，不需要額外初始化。
+
+~~~html
+<div class="alert alert-info alert-dismissible fade show" role="alert">
+  <strong>提醒：</strong>你的登入工作階段將在十分鐘後到期。
+  <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="關閉"></button>
+</div>
+~~~
+
+關閉通知會直接從頁面移除，因此重新載入後不會再出現，除非伺服器再次輸出它。Bootstrap 會在關閉前觸發 close.bs.alert，關閉後觸發 closed.bs.alert。若要從程式碼關閉通知，可以使用 bootstrap.Alert.getOrCreateInstance(el).close()。
+
+##### 從 JavaScript 新增通知
+
+如果頁面載入後才插入 role="alert" 元素，螢幕閱讀器只有在承載它的區域原本就存在時，才會即時讀出通知。因此，請先在頁面中放一個空容器，再把通知加入：
+
+~~~html
+<div id="alert-area" aria-live="polite"></div>
+~~~
+
+~~~js
+function showAlert(message, type = "success") {
+  const alert = document.createElement("div")
+  alert.className = "alert alert-" + type + " alert-dismissible fade show"
+  alert.setAttribute("role", "alert")
+
+  const text = document.createElement("span")
+  text.textContent = message // 不要使用 innerHTML，訊息可能來自使用者輸入
+
+  const close = document.createElement("button")
+  close.type = "button"
+  close.className = "btn-close"
+  close.dataset.bsDismiss = "alert"
+  close.setAttribute("aria-label", "關閉")
+
+  alert.append(text, close)
+  document.getElementById("alert-area").append(alert)
+}
+~~~
+
+如果你希望訊息自動消失，或以浮動方式顯示在頁面上，請改用 [Toast 通知](toasts.html)。
+
+##### 實心色彩通知
+
+AdminLTE 3 的 Alert 都是實心背景並搭配白色文字。Bootstrap 5 不再採用這種預設。若只想讓某一則通知使用實心樣式，可以用 .text-bg-* 工具類別取代原本的色彩類別：
+
+~~~html
+<div class="alert text-bg-danger d-flex align-items-center" role="alert">
+  <i class="bi bi-slash-circle me-2" aria-hidden="true"></i>
+  <div>拒絕存取：請<a href="#" class="alert-link text-reset">聯絡管理員</a>申請權限。</div>
+</div>
+<div class="alert text-bg-success mb-0" role="alert">已儲存。<a href="#" class="alert-link text-reset">復原</a></div>
+~~~
+
+.text-bg-* 會同時設定背景和容易閱讀的文字色彩，並支援淺色與深色模式。.text-reset 會讓連結沿用通知的文字色彩。這個工具類別不會修改邊框；除非另外加入色彩類別，否則邊框會保持透明。
+
+##### 類別參考
+
+| 類別 | 說明 |
+|---|---|
+| .alert | 必要類別，提供內距、邊框和圓角。 |
+| .alert-主題色 | 可使用 primary、secondary、success、danger、warning、info、light 或 dark。 |
+| .alert-heading | 標題會沿用通知的文字色彩。 |
+| .alert-link | 使用通知色彩的粗體連結。 |
+| .alert-dismissible | 在通知尾端預留關閉按鈕的空間。 |
+| .fade.show | 關閉通知時使用淡出效果。 |
+
+.alert 也提供以下 CSS 自訂屬性：--bs-alert-bg、--bs-alert-color、--bs-alert-border-color、--bs-alert-link-color、--bs-alert-padding-x、--bs-alert-padding-y 和 --bs-alert-border-radius。
+
+##### 無障礙設計
+
+- role="alert" 會立即宣告訊息，並打斷螢幕閱讀器目前的朗讀。適合用於操作結果或錯誤通知。若只是頁面中的一般補充資訊，不需要設定 role，請使用 [Callout 提示區](callout.html)。
+- 不能只靠顏色表達意思。請在文字開頭加入「成功」、「注意」或「錯誤」，也可以搭配具有文字替代說明的圖示。
+- .btn-close 必須設定 aria-label="關閉"。鍵盤使用者可以按 Tab 移動到關閉按鈕。
+- 不要把錯誤的唯一說明放在可關閉通知裡，因為通知關閉後，內容就會消失。
+
+##### 從 AdminLTE 3 升級
+
+| 項目 | AdminLTE 3 | AdminLTE 4 |
+|---|---|---|
+| 色彩 | .alert-danger 是實心背景與白色文字；.alert-default-danger 是淡色版本。 | .alert-danger 改為淡色版本。若要實心樣式，請使用 .alert.text-bg-danger。 |
+| 關閉按鈕 | button.close 搭配 data-dismiss="alert" 和 × | button.btn-close 搭配 data-bs-dismiss="alert" 和 aria-label="關閉" |
+| 圖示與標題 | h5 搭配 icon fas fa-ban；.alert .icon 會自動加入右側外距。 | 使用 .alert-heading，搭配 Bootstrap Icons 和 .me-2。 |
+| 連結 | Alert 中所有 a 連結都是白色並加底線。 | 使用 .alert-link。 |
+| 深色模式 | 由 .dark-mode 覆寫樣式。 | 設定 data-bs-theme="dark" 後自動切換。 |
+
+若要轉換整個頁面，請先處理需要保留實心背景的通知：把 alert alert-色彩 改成 alert text-bg-色彩。接著，把 alert-default-色彩 改成 alert-色彩。
