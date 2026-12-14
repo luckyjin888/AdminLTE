@@ -314,7 +314,11 @@ loaded from a CDN on the pages that use it — it is not a dependency of the `ad
 A Traditional Chinese (`zh-TW`) interactive dashboard preview is available in this fork. It keeps the original English demo intact and supports switching between English and Traditional Chinese:
 
 - [繁體中文互動示範](https://luckyjin888.github.io/AdminLTE/zh-TW.html) *(after GitHub Pages is enabled for this fork)*
-- [繁體中文化說明與使用方式](TRADITIONAL-CHINESE.md)
+- [安裝方式](https://luckyjin888.github.io/AdminLTE/zh-TW/docs/introduction.html)
+- [開始使用](https://luckyjin888.github.io/AdminLTE/zh-TW/docs/getting-started.html)
+- [瀏覽器支援](https://luckyjin888.github.io/AdminLTE/zh-TW/docs/browser-support.html)
+- [色彩模式](https://luckyjin888.github.io/AdminLTE/zh-TW/docs/color-mode.html)
+- [繁體中文化範圍與說明](TRADITIONAL-CHINESE.md)
 - Locale dictionary: `src/html/locales/zh-TW.json`
 
 To preview locally, run `npm ci` and `npm run build`, then serve the generated `dist` directory. The page is generated from `src/html/pages/zh-TW.astro`.
