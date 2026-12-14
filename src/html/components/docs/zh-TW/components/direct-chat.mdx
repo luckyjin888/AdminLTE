@@ -1,0 +1,179 @@
+import Example from "@components/docs/_example.astro"
+
+直接聊天（Direct Chat）是一種放在卡片中的即時對話介面。它包含可捲動的訊息清單、底部輸入框，以及可滑入訊息區的聯絡人清單。本頁介紹 HTML 結構、色彩、JavaScript 新增訊息、聯絡人切換、無障礙設計，以及從 AdminLTE 3 升級時要注意的差異。
+
+請注意：這個元件只提供介面樣式和聯絡人面板切換功能，不會連線到聊天伺服器。訊息傳送、接收、登入、即時更新和資料儲存，都必須由你的應用程式自行實作。互動 API 請參考 [DirectChat 外掛文件](../javascript/direct-chat.html)。
+
+##### 基本範例
+
+使用 `.card.direct-chat` 建立聊天卡片。訊息放在 `.direct-chat-messages`，聯絡人面板放在 `.direct-chat-contacts`。按鈕加入 `data-lte-toggle="chat-pane"` 後，就能切換聯絡人面板。
+
+export const basic = `
+<div class="card direct-chat direct-chat-primary mb-0">
+  <div class="card-header">
+    <h3 class="card-title">直接聊天</h3>
+    <div class="card-tools">
+      <button type="button" class="btn btn-tool" data-lte-toggle="chat-pane" aria-label="顯示或隱藏聯絡人">
+        <i class="bi bi-people-fill" aria-hidden="true"></i>
+      </button>
+    </div>
+  </div>
+  <div class="card-body">
+    <div class="direct-chat-messages" role="log" tabindex="0" aria-label="聊天訊息">
+      <div class="direct-chat-msg">
+        <div class="direct-chat-infos clearfix">
+          <span class="direct-chat-name float-start">王小明</span>
+          <span class="direct-chat-timestamp float-end">下午 2:00</span>
+        </div>
+        <img class="direct-chat-img" src="../../assets/img/user1-128x128.jpg" alt="王小明" />
+        <div class="direct-chat-text">這個管理介面真的是免費的嗎？太棒了！</div>
+      </div>
+      <div class="direct-chat-msg end">
+        <div class="direct-chat-infos clearfix">
+          <span class="direct-chat-name float-end">陳小美</span>
+          <span class="direct-chat-timestamp float-start">下午 2:05</span>
+        </div>
+        <img class="direct-chat-img" src="../../assets/img/user3-128x128.jpg" alt="陳小美" />
+        <div class="direct-chat-text">沒錯，完全免費！</div>
+      </div>
+    </div>
+    <div class="direct-chat-contacts">
+      <ul class="contacts-list">
+        <li><a href="#"><img class="contacts-list-img" src="../../assets/img/user7-128x128.jpg" alt="" /><div class="contacts-list-info"><span class="contacts-list-name">林小姐 <small class="contacts-list-date float-end">2/23</small></span><span class="contacts-list-msg">我會在這裡等你……</span></div></a></li>
+        <li><a href="#"><img class="contacts-list-img" src="../../assets/img/user5-128x128.jpg" alt="" /><div class="contacts-list-info"><span class="contacts-list-name">周先生 <small class="contacts-list-date float-end">2/10</small></span><span class="contacts-list-msg">你的新專案在哪裡……</span></div></a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="card-footer">
+    <form action="#" method="post">
+      <div class="input-group">
+        <input type="text" name="message" placeholder="輸入訊息" aria-label="訊息內容" class="form-control" />
+        <button type="submit" class="btn btn-primary">傳送</button>
+      </div>
+    </form>
+  </div>
+</div>
+`
+
+<Example title="直接聊天" code={basic} lte />
+
+##### 結構與 CSS 類別
+
+| 類別 | 用途 |
+|---|---|
+| `.direct-chat` | 加在卡片上，調整內距並裁切聯絡人面板。 |
+| `.direct-chat-messages` | 可捲動的訊息區，預設高度為 250px。 |
+| `.direct-chat-msg` | 一則訊息。加入 `.end` 可將自己的訊息移到另一側。 |
+| `.direct-chat-infos` | 訊息上方的名稱和時間列，通常搭配 `.clearfix`。 |
+| `.direct-chat-name`、`.direct-chat-timestamp` | 顯示發話者名稱和時間。 |
+| `.direct-chat-img` | 圓形使用者頭像，預設尺寸為 40px。 |
+| `.direct-chat-text` | 訊息對話泡泡，帶有指向頭像的小箭頭。 |
+| `.direct-chat-contacts` | 聯絡人面板；卡片加入 `.direct-chat-contacts-open` 時顯示。 |
+| `.contacts-list` | 聯絡人清單，內含頭像、名稱、日期和最近訊息。 |
+| `.direct-chat-contacts-light` | 將聯絡人面板改成淺色樣式。 |
+| `.timestamp-light`、`.timestamp-dark` | 調整時間文字的明暗。 |
+
+如果需要更高的聊天視窗，請同時調整 `.direct-chat-messages` 和 `.direct-chat-contacts` 的高度。聯絡人面板會覆蓋在卡片內容區上方。
+
+##### 色彩樣式
+
+在卡片上加入 `.direct-chat-primary`、`.direct-chat-success`、`.direct-chat-warning` 等主題色類別，可改變自己一方訊息泡泡的顏色。另一方的訊息維持中性色，文字顏色會依背景自動選擇以保持對比。
+
+export const colours = `
+<div class="row g-3">
+  <div class="col-md-6">
+    <div class="card direct-chat direct-chat-success mb-0">
+      <div class="card-header"><h3 class="card-title">成功色彩</h3></div>
+      <div class="card-body"><div class="direct-chat-messages" style="height: 130px" role="log" tabindex="0" aria-label="成功色彩聊天訊息">
+        <div class="direct-chat-msg"><img class="direct-chat-img" src="../../assets/img/user1-128x128.jpg" alt="王小明" /><div class="direct-chat-text">部署完成了嗎？</div></div>
+        <div class="direct-chat-msg end"><img class="direct-chat-img" src="../../assets/img/user3-128x128.jpg" alt="陳小美" /><div class="direct-chat-text">完成了，一切正常。</div></div>
+      </div></div>
+    </div>
+  </div>
+  <div class="col-md-6">
+    <div class="card direct-chat direct-chat-warning mb-0">
+      <div class="card-header"><h3 class="card-title">警告色彩</h3></div>
+      <div class="card-body"><div class="direct-chat-messages" style="height: 130px" role="log" tabindex="0" aria-label="警告色彩聊天訊息">
+        <div class="direct-chat-msg"><img class="direct-chat-img" src="../../assets/img/user1-128x128.jpg" alt="王小明" /><div class="direct-chat-text">可以幫我看一下帳單嗎？</div></div>
+        <div class="direct-chat-msg end"><img class="direct-chat-img" src="../../assets/img/user3-128x128.jpg" alt="陳小美" /><div class="direct-chat-text">我現在處理。</div></div>
+      </div></div>
+    </div>
+  </div>
+</div>
+`
+
+<Example title="不同色彩的直接聊天" code={colours} />
+
+每個主題色都會設定 `--lte-direct-chat-bg` 和 `--lte-direct-chat-color`。若要自訂品牌色，可以自行設定這兩個 CSS 變數：
+
+~~~css
+.direct-chat-brand {
+  --lte-direct-chat-bg: #6f42c1;
+  --lte-direct-chat-color: #fff;
+}
+~~~
+
+##### 使用 JavaScript 新增訊息
+
+你可以建立新的 `.direct-chat-msg`，加入訊息清單，再將捲動位置移到最底部。使用 `textContent` 放入訊息文字，不要直接把使用者輸入內容當成 HTML，避免惡意內容被執行。
+
+~~~js
+function addMessage(list, { name, time, avatar, text, own }) {
+  const msg = document.createElement("div")
+  msg.className = "direct-chat-msg" + (own ? " end" : "")
+
+  const infos = document.createElement("div")
+  infos.className = "direct-chat-infos clearfix"
+
+  const nameEl = document.createElement("span")
+  nameEl.className = "direct-chat-name " + (own ? "float-end" : "float-start")
+  nameEl.textContent = name
+
+  const timeEl = document.createElement("span")
+  timeEl.className = "direct-chat-timestamp " + (own ? "float-start" : "float-end")
+  timeEl.textContent = time
+  infos.append(nameEl, timeEl)
+
+  const img = document.createElement("img")
+  img.className = "direct-chat-img"
+  img.src = avatar
+  img.alt = name
+
+  const bubble = document.createElement("div")
+  bubble.className = "direct-chat-text"
+  bubble.textContent = text
+
+  msg.append(infos, img, bubble)
+  list.append(msg)
+  list.scrollTop = list.scrollHeight
+}
+~~~
+
+訊息清單使用 `role="log"` 時，螢幕閱讀器可以得知有新訊息加入。
+
+##### 切換聯絡人面板
+
+在卡片內的按鈕加入 `data-lte-toggle="chat-pane"`，AdminLTE 就會切換 `.direct-chat-contacts-open`。切換時會觸發 `expanded.lte.direct-chat` 或 `collapsed.lte.direct-chat` 事件。你也可以在自己的程式中使用 `new DirectChat(element).toggle()`。
+
+這個切換功能不會自動更新按鈕的 `aria-expanded`，而且面板隱藏時，聯絡人仍可能留在鍵盤瀏覽順序中。如果聯絡人面板是重要功能，請自行監聽上述事件並更新無障礙屬性。
+
+##### 無障礙設計
+
+- 訊息清單建議設定 `role="log"`、`aria-label` 和 `tabindex="0"`，讓螢幕閱讀器知道這是會持續增加內容的區域，也讓鍵盤使用者可以捲動。
+- 頭像應提供有意義的 `alt`；若旁邊已顯示相同姓名，可使用空的 `alt=""`。
+- 輸入框要有可見標籤或 `aria-label`。
+- 只有圖示的按鈕必須提供 `aria-label`。
+- 發話者名稱不能只靠左右位置表示，應在訊息旁顯示文字姓名。
+- 有新訊息進來時，不要任意把使用者焦點從輸入框移走。
+
+##### 從 AdminLTE 3 升級
+
+| 項目 | AdminLTE 3 | AdminLTE 4 |
+|---|---|---|
+| 自己的訊息 | `.direct-chat-msg.right`，搭配 `.float-right` 和 `.float-left` | `.direct-chat-msg.end`，搭配 `.float-end` 和 `.float-start` |
+| 聯絡人切換 | `data-widget="chat-pane-toggle"` | `data-lte-toggle="chat-pane"` |
+| JavaScript | jQuery DirectChat 方法 | `DirectChat` 類別與新的事件名稱 |
+| 輸入框按鈕 | 常使用 `.input-group-append` | Bootstrap 5 不再使用 `-append`，按鈕直接放入 `.input-group` |
+| 深色模式 | 使用 `.dark-mode` 覆寫 | 使用 `data-bs-theme="dark"` 自動套用 |
+
+舊樣式中的 `.chat-pane-open` 是遺留規則；目前真正用來控制聯絡人面板的是 `.direct-chat-contacts-open`。
