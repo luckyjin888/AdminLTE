@@ -11,7 +11,12 @@ const rootPath = depth === 0 ? "./" : "../".repeat(depth)
 const docsPath = "../".repeat(Math.max(0, depth - 1)) + "docs/"
 const javascriptPages = ["layout", "accessibility", "card-widget"]
 const componentPages = ["miscellaneous", "info-box", "small-box", "card", "alerts", "callout", "ribbons", "main-sidebar", "progress", "accordion", "toasts", "direct-chat", "main-header", "sidebar-menu", "timeline", "tooltips-popovers"]
-const englishHref = componentPages.includes(page) ? rootPath + "docs/components/" + page + ".html" : javascriptPages.includes(page) ? rootPath + "docs/javascript/" + page + ".html" : rootPath + "docs/" + page + ".html"
+let englishHref = rootPath + "docs/" + page + ".html"
+if (componentPages.includes(page)) {
+  englishHref = rootPath + "docs/components/" + page + ".html"
+} else if (javascriptPages.includes(page)) {
+  englishHref = rootPath + "docs/javascript/" + page + ".html"
+}
 ---
 
 <!doctype html>
