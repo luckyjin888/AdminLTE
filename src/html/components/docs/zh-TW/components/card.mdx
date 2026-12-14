@@ -1,0 +1,108 @@
+卡片是 AdminLTE 最主要的內容容器。它以 [Bootstrap Card](https://getbootstrap.com/docs/5.3/components/card/) 為基礎，另外加入陰影、色彩變化系統、頁首工具列，以及 [CardWidget 外掛](../../../docs/javascript/card-widget.html)所需的功能，可收合、移除或最大化卡片。
+
+##### 卡片結構
+
+~~~html
+<div class="card card-primary card-outline">
+  <div class="card-header">
+    <div class="card-title">標題</div>
+    <div class="card-tools">
+      <button type="button" class="btn btn-tool" data-lte-toggle="card-collapse" aria-label="收合卡片">
+        <i data-lte-icon="expand" class="bi bi-plus-lg"></i>
+        <i data-lte-icon="collapse" class="bi bi-dash-lg"></i>
+      </button>
+    </div>
+  </div>
+  <div class="card-body">內容</div>
+  <div class="card-footer">頁尾</div>
+</div>
+~~~
+
+| 類別 | 說明 |
+|---|---|
+| .card | 卡片容器。在 Bootstrap Card 上加入 AdminLTE 陰影。 |
+| .card-header | 頁首區域。使用相對定位，讓 .card-tools 可以在裡面排列。 |
+| .card-title | 頁首文字，預設靠左並使用 1.1rem 字體。它只是視覺樣式，不代表標題層級；請依照文件大綱選擇適當的 HTML 元素。 |
+| .card-tools | 頁首右側工具列。會吸收頁首的水平內距，讓按鈕可以貼齊邊緣。 |
+| .btn-tool | 用於 .card-tools 的低調、無邊框圖示按鈕。若要保留自訂色彩，可加入 .btn-tool-custom。 |
+| .card-body | 卡片內容區。 |
+| .card-footer | 卡片頁尾區。 |
+
+##### 色彩變化
+
+$theme-colors 中的每一種主題色彩都會產生對應的 .card-* 類別。色彩變化會設定兩個 CSS 自訂屬性：--lte-card-variant-bg 和 --lte-card-variant-color。頁首會讀取這兩個值，因此 .bg-primary、.text-bg-primary 和 .card-primary 的卡片色彩效果一致。
+
+~~~html
+<div class="card card-primary">…</div>
+<div class="card card-success">…</div>
+<div class="card card-danger">…</div>
+~~~
+
+加入 .card-outline 後，色彩會移到卡片頂端 3px 的邊框，頁首則維持一般背景：
+
+~~~html
+<div class="card card-primary card-outline">…</div>
+~~~
+
+##### 卡片狀態
+
+以下類別代表 CardWidget 外掛會切換的狀態。如果希望卡片載入時就先收合，可以直接在 HTML 標記中加入對應類別。
+
+| 類別 | 說明 |
+|---|---|
+| .collapsed-card | 隱藏內容和頁尾，並把收合圖示切換成展開圖示。 |
+| .maximized-card | 將卡片固定到整個視窗，並放大至最大尺寸。AdminLTE 也會在 HTML 根元素上設定狀態，以鎖定頁面捲動。 |
+| .was-collapsed | 如果卡片原本收合後又被最大化，CardWidget 會設定此類別，讓還原時回到收合狀態。 |
+| .expanding-card | 展開動畫執行期間會出現的狀態。 |
+
+圖示會依照狀態自動顯示：[data-lte-icon="expand"] 只有在卡片收合時才會顯示；[data-lte-icon="minimize"] 只有在卡片最大化時才會顯示。請同時放入兩種圖示，讓 CSS 自動決定顯示哪一個。
+
+##### 含分頁的卡片
+
+.card-tabs 會在頁首加入 .nav-tabs，並讓分頁和內容區之間的接縫保持平整。若使用色彩類別（例如 card-primary），頁首會套用主題色彩，未選取的分頁則使用對應文字色彩。也可以改用 card-outline，讓頁首維持一般背景，並把強調色放在卡片頂端。
+
+~~~html
+<div class="card card-primary card-tabs">
+  <div class="card-header p-0 pt-1">
+    <ul class="nav nav-tabs" role="tablist">
+      <li class="nav-item" role="presentation">
+        <button class="nav-link active" id="tab-1-tab" data-bs-toggle="tab" data-bs-target="#tab-1" type="button" role="tab" aria-controls="tab-1" aria-selected="true">分頁一</button>
+      </li>
+      <li class="nav-item" role="presentation">
+        <button class="nav-link" id="tab-2-tab" data-bs-toggle="tab" data-bs-target="#tab-2" type="button" role="tab" aria-controls="tab-2" aria-selected="false">分頁二</button>
+      </li>
+    </ul>
+  </div>
+  <div class="card-body">
+    <div class="tab-content">
+      <div class="tab-pane fade show active" id="tab-1" role="tabpanel" aria-labelledby="tab-1-tab" tabindex="0">分頁一的內容</div>
+      <div class="tab-pane fade" id="tab-2" role="tabpanel" aria-labelledby="tab-2-tab" tabindex="0">分頁二的內容</div>
+    </div>
+  </div>
+</div>
+~~~
+
+每個分頁都應有 id 和 aria-controls，每個內容面板都應有 aria-labelledby。Bootstrap 載入頁面時會設定 role、aria-selected 和 tabindex，但不會自動新增 aria-controls。只有當分頁按鈕具有 id 時，Bootstrap 才能把內容面板連回對應分頁。
+
+.card-outline-tabs 會讓頁首保持一般背景，並將強調色移到目前選取分頁的頂端，形成 3px 邊框，例如 card card-success card-outline-tabs。如果沒有指定色彩類別，強調色會使用 primary。
+
+##### 工具類別
+
+| 類別 | 說明 |
+|---|---|
+| .height-control | 將卡片內容區限制在 300px 高度，超出部分以捲動方式瀏覽。 |
+| .card .nav.flex-column | 卡片內的垂直導覽列會在項目之間加上分隔線，但最後一項不會有分隔線。這個樣式也用於[使用者元件](miscellaneous.html#social-and-post-widgets)。 |
+
+##### Sass 變數
+
+| 變數 | 預設值 | 說明 |
+|---|---|---|
+| $lte-card-shadow | 使用 --bs-body-color-rgb 建立的雙層陰影 | 套用到每個 .card 的陰影。 |
+| $lte-card-title-font-size | 1.1rem | .card-title 的字體大小。 |
+| $lte-card-title-font-weight | $font-weight-normal | .card-title 的字體粗細。 |
+
+##### 注意事項
+
+- .card-title 使用浮動排版，因此只有標題和工具列的 .card-header 本身不會自動產生高度。頁首上的 clearfix mixin 會補回高度，所以在頁首加入其他浮動元素也沒有問題。
+- 巢狀卡片會正確區分：收合與展開規則只會套用到 > .card-header 和 > .card-body，因此收合外層卡片時，不會改變內層卡片的圖示。
+- 如果要從頁面其他位置的按鈕控制卡片，請使用 CardWidget 的[程式化 API](../../../docs/javascript/card-widget.html#programmatic-api)，不要手動新增或移除狀態類別。程式化 API 也會觸發對應事件。
