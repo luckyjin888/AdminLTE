@@ -108,7 +108,7 @@ const title = "AdminLTE 4｜繁體中文儀表板示範";
       }
     };
     const picker = document.getElementById("languagePicker");
-    let salesChart;
+    const chartState = { salesChart: null };
     function setLanguage(locale) {
       const dict = messages[locale] || messages["zh-TW"];
       document.documentElement.lang = locale;
@@ -116,9 +116,9 @@ const title = "AdminLTE 4｜繁體中文儀表板示範";
       document.querySelectorAll("[data-i18n-placeholder]").forEach(el => { const key=el.dataset.i18nPlaceholder; if (Object.hasOwn(dict, key)) el.placeholder = dict[key]; });
       document.getElementById("todayLabel").textContent = new Intl.DateTimeFormat(locale,{dateStyle:"full"}).format(new Date());
       if (window.salesChart) {
-        salesChart.data.datasets[0].label = dict.chartSales;
-        salesChart.data.datasets[1].label = dict.chartOrders;
-        salesChart.update();
+        chartState.salesChart.data.datasets[0].label = dict.chartSales;
+        chartState.salesChart.data.datasets[1].label = dict.chartOrders;
+        chartState.salesChart.update();
       }
       try { localStorage.setItem("adminlte-demo-locale", locale); } catch { /* Storage may be disabled by the browser. */ }
     }
@@ -134,7 +134,7 @@ const title = "AdminLTE 4｜繁體中文儀表板示範";
     });
     window.addEventListener("DOMContentLoaded", () => {
       if (globalThis.Chart) {
-        salesChart = new globalThis.Chart(document.getElementById("salesChart"),{type:"line",data:{labels:["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"],datasets:[{label:"銷售額",data:[12,19,15,25,22,30,28,35,32,40,38,48],borderColor:"#0d6efd",backgroundColor:"rgba(13,110,253,.12)",fill:true,tension:.35},{label:"訂單數",data:[8,12,10,17,16,21,19,25,23,29,27,34],borderColor:"#20c997",tension:.35,yAxisID:"y1"}]},options:{responsive:true,maintainAspectRatio:false,interaction:{mode:"index",intersect:false},scales:{y:{beginAtZero:true},y1:{beginAtZero:true,position:"right",grid:{drawOnChartArea:false}}}}});
+        chartState.salesChart = new globalThis.Chart(document.getElementById("salesChart"),{type:"line",data:{labels:["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"],datasets:[{label:"銷售額",data:[12,19,15,25,22,30,28,35,32,40,38,48],borderColor:"#0d6efd",backgroundColor:"rgba(13,110,253,.12)",fill:true,tension:.35},{label:"訂單數",data:[8,12,10,17,16,21,19,25,23,29,27,34],borderColor:"#20c997",tension:.35,yAxisID:"y1"}]},options:{responsive:true,maintainAspectRatio:false,interaction:{mode:"index",intersect:false},scales:{y:{beginAtZero:true},y1:{beginAtZero:true,position:"right",grid:{drawOnChartArea:false}}}}});
       }
       let saved = "zh-TW";
       try { saved = localStorage.getItem("adminlte-demo-locale") || saved; } catch { /* Storage may be disabled by the browser. */ }
