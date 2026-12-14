@@ -9,7 +9,7 @@ const pathSegments = pathname.split("/").filter((segment) => segment !== "")
 const depth = pathSegments.length > 0 ? pathSegments.length - 1 : 0
 const rootPath = depth === 0 ? "./" : "../".repeat(depth)
 const docsPath = "../".repeat(Math.max(0, depth - 1)) + "docs/"
-const componentPages = ["miscellaneous", "info-box", "small-box"]
+const componentPages = ["miscellaneous", "info-box", "small-box", "card"]
 const englishHref = componentPages.includes(page) ? rootPath + "docs/components/" + page + ".html" : rootPath + "docs/" + page + ".html"
 ---
 
@@ -104,6 +104,12 @@ const englishHref = componentPages.includes(page) ? rootPath + "docs/components/
                 <a href={docsPath + "components/miscellaneous.html"} class:list={["nav-link", page === "miscellaneous" && "active"]}>
                   <i class="nav-icon bi bi-grid-3x3-gap"></i>
                   <p>其他元件</p>
+                </a>
+              </li>
+              <li class="nav-item">
+                <a href={docsPath + "components/card.html"} class:list={["nav-link", page === "card" && "active"]}>
+                  <i class="nav-icon bi bi-card-text"></i>
+                  <p>卡片</p>
                 </a>
               </li>
               <li class="nav-item">
