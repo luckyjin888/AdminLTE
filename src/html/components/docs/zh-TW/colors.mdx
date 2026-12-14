@@ -1,0 +1,307 @@
+import PaletteWheel from "../_palette-wheel.astro"
+import SkinPreview from "../../_skin-preview.astro"
+import { palette, paletteV3, sets, skinGroups, skinGroupsV3, skins, skinsV3 } from "../../../../utils/palette.mjs"
+
+AdminLTE 4 使用 Bootstrap 5.3 的主題色彩：`primary`、`success`、`danger`、`warning`、`info`、`secondary`、`light`、`dark`。這讓 `adminlte.css` 保持精簡，但儀表板常常需要更多色彩，從 AdminLTE 3 升級的使用者也可能想念 `.bg-navy`、`.bg-teal` 和側邊欄配色。
+
+**`dist/css/adminlte-colors.css`** 可以解決這個問題。它是選擇性載入的額外樣式表（gzip 約 8 kB），提供 14 種額外色彩、對應的 `--bs-*` 設計變數，以及 Bootstrap 主題色彩的各種工具類別；也可以讓其中任一色彩[成為你的 primary 主色](#讓其中一種色彩成為-primary)。沒有載入這個檔案的專案完全不受影響。若想原封不動保留 AdminLTE 3 的色彩，另有一份樣式表可選，請見下方[兩套色盤](#兩套色盤)。
+
+<div class="d-flex flex-wrap gap-2 my-3">
+  {palette.map(c => (<span class={`badge text-bg-${c.name} fs-6 fw-normal`}>{c.name}</span>))}
+</div>
+
+可到 [色彩示範頁](../UI/colors.html) 即時試用每種色彩、外觀配置與小工具組合，也能檢查自己的品牌色。
+
+##### 載入樣式表
+
+請將它放在 `adminlte.css` **之後**。它只會新增類別，不會覆寫 `adminlte.css` 的內容。
+
+```html
+<link rel="stylesheet" href="css/adminlte.css" />
+<link rel="stylesheet" href="css/adminlte-colors.css" />
+```
+
+使用 CDN 時，正式環境請固定使用已測試的版本：
+
+```html
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/admin-lte@4.10.5/dist/css/adminlte-colors.min.css" />
+```
+
+使用 npm 與打包工具：
+
+```js
+import "admin-lte/dist/css/adminlte.min.css"
+import "admin-lte/dist/css/adminlte-colors.min.css"
+```
+
+也可以自行編譯，Sass 入口是 `src/scss/adminlte-colors.scss)，新增品牌色也會使用這個入口。專案同時會產生 RTL 版本 `adminlte-colors.rtl.css`；這份樣式沒有方向相關規則，因此兩個版本都能用於 LTR 或 RTL 頁面。
+
+##### 兩套色盤
+
+你可以選擇**為 AdminLTE 4.4 設計的新色盤**（本頁預設），或完全保留**AdminLTE 3 原始色彩**。兩個檔案提供相同類別名稱、不同色值；請在 `adminlte.css` 之後只載入其中一份。
+
+| 檔案 | 內容 | 文字對比規則 |
+|---|---|---|
+| `dist/css/adminlte-colors.css` | 14 種以 OKLCH 設計的色彩：橘、琥珀、橄欖、藍綠、天空藍、靛、紫、洋紅、粉紅、海軍藍、鋼藍、石板灰、石墨、午夜藍；白字均清晰可讀 | Bootstrap 5 的 `color-contrast()`，至少 4.5:1 |
+| `dist/css/adminlte-colors-v3.css` | 18 種 AdminLTE 3 色彩：lightblue、navy、olive、lime、fuchsia、maroon、blue、indigo、purple、pink、red、orange、yellow、green、teal、cyan、gray、gray-dark；保留 3.2 版數值 | AdminLTE 3 / Bootstrap 4 YIQ 規則；其中 8 種未達 WCAG AA，可用 `data-lte-contrast="aa"` 修正 |
+
+兩套色盤都會產生相同的類別家族：`.bg-*`、`.text-bg-*`、`.text-*`、`.border-*`、`.link-*`、`.bg-gradient-*`、`.card-*`、`.callout-*`、`.direct-chat-*`，並支援深色模式變數。因此本頁的使用方式適用於兩套色盤。可在[色彩示範頁](../UI/colors.html)與[主題自訂頁](../generate/theme.html)即時切換。
+
+```html
+<!-- 選擇新版設計色盤 -->
+<link rel="stylesheet" href="css/adminlte-colors.css" />
+<!-- 或選擇 AdminLTE 3 原始色盤，兩者不可同時載入 -->
+<link rel="stylesheet" href="css/adminlte-colors-v3.css" />
+```
+
+以下表格列出 AdminLTE 3 原始色彩的白字對比度。部分數值低於一般文字所需的 WCAG AA 4.5:1；這是保留舊版色值所付出的代價。
+
+<div class="table-responsive">
+  <table class="table align-middle">
+    <thead><tr><th>名稱</th><th>Hex</th><th>文字（v3 規則）</th><th>白字對比</th><th>備註</th></tr></thead>
+    <tbody>{paletteV3.map(c => (<tr><td class="text-nowrap"><span class="badge me-2" style={`background:${c.hex}`}>&nbsp;&nbsp;&nbsp;</span><code>{c.name}</code></td><td><code>{c.hex}</code></td><td>{c.textColor === "white" ? "白色" : "深色 (#1f2d3d)"}</td><td class="text-nowrap">{c.contrastWhite.toFixed(1)}:1{c.textColor === "white" && c.contrastWhite < 4.5 ? " ⚠︎" : ""}</td><td class="text-body-secondary">{c.note}</td></tr>))}</tbody>
+  </table>
+</div>
+
+##### 讓 v3 色彩符合 AA
+
+**加入 `data-lte-contrast="aa"`，即可修正八種色彩的文字對比，不必改動任何背景色值。** v3 規則讓這八種色彩使用白字，但對比未達一般文字的 4.5:1。這個屬性只會把文字換成能通過標準的深色，背景完全不變：
+
+```html
+<html lang="zh-TW" data-lte-contrast="aa">
+```
+
+<div class="table-responsive">
+  <table class="table align-middle">
+    <thead><tr><th>色彩</th><th>預設（v3 規則）</th><th>啟用 aa 後</th></tr></thead>
+    <tbody>{paletteV3.filter(c => c.textColor !== c.textColorAA).map(c => (<tr><td class="text-nowrap"><span class="badge me-2" style={`background:${c.hex}`}>&nbsp;&nbsp;&nbsp;</span><code>{c.name}</code> <span class="text-body-secondary">{c.hex}</span></td><td class="text-nowrap">白字 — <span class="text-danger-emphasis fw-semibold">{c.contrastWhite.toFixed(2)}:1</span></td><td class="text-nowrap">黑字 — <span class="text-success-emphasis fw-semibold">{c.contrastBlack.toFixed(2)}:1</span></td></tr>))}</tbody>
+  </table>
+</div>
+
+本頁不直接展示不合格的文字組合，以免示範頁本身也違反相同標準。可到[色彩示範頁](../UI/colors.html)切換開關，在真實元件上比較。這個設定涵蓋 `.text-bg-*`、`.bg-gradient-*`、`.card-*` 標題、`.direct-chat-*)，以及 `data-lte-primary` 產生的按鈕、徽章與膠囊文字。
+
+- **修正後使用純黑色。** AdminLTE 3 的深色文字 `#1f2d3d`，在八種色彩中只有 teal 與 cyan 能達到 4.5:1；其他色彩需要真正的黑色。原本使用深色文字的 lime、orange、yellow 不會被修改。
+- **搭配淺色主題。** 八種色彩的文字改深後，側邊欄或頁首應搭配 `data-bs-theme="light"`，例如：`<nav class="app-header navbar navbar-expand text-bg-lightblue" data-bs-theme="light">`。示範頁會自動處理。
+- **文字色彩工具類別是另一回事。** `.text-lightblue` 與 `.link-lightblue` 是把色彩直接畫在頁面背景上；同樣可能太淺。請改用 `--bs-lightblue-text-emphasis` 對應的 emphasis 色彩。
+
+這個屬性對兩套色盤都有效。新版設計色盤的所有顏色本來就能以白字通過 AA，因此不需要額外輸出任何修正規則；保留這個屬性也沒有成本（[#6110](https://github.com/ColorlibHQ/AdminLTE/issues/6110)）。
+
+v3 樣式表使用相同 Sass 架構；`src/scss/adminlte-colors-v3.scss` 將 `$lte-palette` 指向 v3 色彩表，並將 `$lte-palette-contrast` 設為 `"yiq"`。因此以下介紹的自訂色盤、別名等設定也適用於 v3。v3 外觀預設沿用 AdminLTE 2：彩色頁首搭配深色側邊欄，或白色側邊欄。
+
+<div class="table-responsive" tabindex="0">
+  <table class="table align-middle">
+    <thead><tr><th>外觀</th><th>頁首</th><th>側邊欄</th><th>主色</th><th>v2/v3 名稱</th></tr></thead>
+    <tbody>{skinsV3.map(s => (<tr><td class="text-nowrap fw-semibold">{s.name}</td><td class="text-nowrap"><code>{s.header.cls}</code> · <code>{s.header.theme}</code></td><td class="text-nowrap"><code>{s.sidebar.cls}</code> · <code>{s.sidebar.theme}</code></td><td class="text-nowrap"><code>{s.primary}</code></td><td class="text-body-secondary">{s.note}</td></tr>))}</tbody>
+  </table>
+</div>
+
+##### 色盤內容
+
+新版色盤包含九種彩色與五種中性色。每一種都能讓白字達到至少 4.5:1，因此 `.text-bg-*`、小型資訊方塊、徽章與彩色側邊欄都能使用一致的文字規則。
+
+<div class="table-responsive">
+  <table class="table align-middle">
+    <thead><tr><th>名稱</th><th>Hex</th><th>OKLCH</th><th>白字對比</th><th>特性與用途</th></tr></thead>
+    <tbody>{palette.map(c => (<tr><td class="text-nowrap"><span class={`badge text-bg-${c.name} me-2`}>&nbsp;&nbsp;&nbsp;</span><code>{c.name}</code></td><td><code>{c.hex}</code></td><td class="text-nowrap"><small class="font-monospace">{c.oklchLabel}</small></td><td class="text-nowrap">{c.contrastWhite.toFixed(1)}:1</td><td><span class="text-body-emphasis">{c.description}</span> <span class="text-body-secondary">{c.use}</span></td></tr>))}</tbody>
+  </table>
+</div>
+
+色彩名稱描述實際色相，而不是 Bootstrap 的 `$colors` 名稱（blue、purple、red 等），因為這些名稱與主題色彩重疊，所以不會重複產生。Bootstrap 原本的 `--bs-blue`、`--bs-purple` 等變數仍可照常使用。
+
+##### 會產生哪些類別
+
+每一種色彩都會產生與 Bootstrap 主題色彩相同形式的變數與工具類別，因此透明度修飾符和深色模式都能正常運作：
+
+| 類別 | 範例 | 說明 |
+|---|---|---|
+| 設計變數 | `--bs-teal`、`--bs-teal-rgb` | 另有 subtle、border-subtle、text-emphasis 變數，支援兩種色彩模式 |
+| 背景 | `.bg-teal`、`.bg-teal.bg-opacity-25` | 與 `.bg-primary` 使用相同變數形式 |
+| 背景與對比文字 | `.text-bg-teal` | 白字，小工具常用 |
+| 漸層 | `.bg-gradient-teal` | 保留 AdminLTE 3 類別，也支援主題色彩 |
+| 文字、邊框、連結 | `.text-teal`、`.border-teal`、`.link-teal` | 支援透明度與連結底線工具 |
+| 卡片 | `.card-teal`、`.card-outline.card-teal` | 使用與主題色卡片相同的變數 |
+| 提示區塊 | `.callout-teal` | 淡色背景與強調文字，會隨深色模式切換 |
+| 即時聊天 | `.direct-chat-teal` | 可為聊天元件套用色彩 |
+| 小工具 | `.small-box.text-bg-teal`、`.info-box.text-bg-teal`、`.badge.text-bg-teal`、`.progress-bar.bg-teal` | 直接使用背景或對比文字類別 |
+| 按鈕 | `.btn.text-bg-teal`、`.btn.bg-gradient-teal` | 會提供 hover 與 active 色階 |
+
+##### 讓其中一種色彩成為 primary
+
+Bootstrap 在編譯時會把 `$primary` 寫入元件，例如 `.btn-primary` 內部使用固定的 `--bs-btn-bg: #0d6efd`，而不是即時讀取 `var(--bs-primary)`。因此只覆寫變數會讓文字與背景工具變色，按鈕、分頁和核取方塊卻仍是藍色，造成外觀不一致（[#6107](https://github.com/ColorlibHQ/AdminLTE/issues/6107)）。
+
+兩份色彩樣式表都已讓相關元件改用變數，只要設定一個屬性就能指定主色：
+
+```html
+<html lang="zh-TW" data-lte-primary="teal">
+```
+
+沒有設定屬性時不會改變任何內容；也可以把它放在任意容器上，讓頁面的一個區塊使用自己的主色。
+
+| 會跟著變更的部分 | 詳細內容 |
+|---|---|
+| 按鈕 | `.btn-primary`、`.btn-outline-primary`、`.btn-link`，包含 hover、active、disabled 色階 |
+| 連結 | 一般連結、`.link-primary`、分頁連結，並支援深色模式色調 |
+| 工具類別與變數 | `--bs-primary`、RGB、subtle/emphasis 變數、文字、背景、邊框、提示訊息、清單與手風琴 |
+| 表單 | 輸入欄位焦點、選單焦點、已勾選與不確定狀態的核取方塊、範圍滑桿 |
+| Bootstrap 元件 | 導覽膠囊、分頁、進度條、清單項目、下拉項目與焦點外框 |
+| AdminLTE 元件 | `.card-primary`、`.direct-chat-primary`、`.toast-primary`，以及帶有 `.bg-primary` 的資訊方塊 |
+
+Bootstrap 原有主題色彩也能直接使用，例如 `data-lte-primary="danger"` 不需要額外色盤。刻意保留藍色的部分有兩項：`.table-primary` 的條紋與 hover 色，以及核取方塊開啟時以 data URI 繪製的開關圓點。
+
+若品牌色不在內建色盤，可自行定義變數並保留屬性：
+
+```css
+[data-lte-primary="brand"] {
+  --bs-primary: #7a5af8;
+  --bs-primary-rgb: 122, 90, 248;
+  /* 可選；若省略，hover 色會由 color-mix() 計算 */
+  --lte-primary-hover: #6849e6;
+  --lte-primary-active: #5b3fd1;
+  --lte-primary-color: #fff;
+}
+```
+
+使用 Sass 時只需設定 `$lte-palette-custom: ("brand": #7a5af8)`，再使用 `data-lte-primary="brand"`，就會自動產生色階與對比文字。
+
+請選擇能讓白字清楚可讀的品牌色。Bootstrap 的已勾選核取方塊內有白色勾號，無法單靠 CSS 改色。新版色盤全部符合條件；v3 色盤中的 lime、yellow、orange 則不符合。
+
+##### 外觀配置：設定側邊欄與頁首顏色
+
+在 AdminLTE 4 中，skin 並不是獨立的 CSS 類別，而是側邊欄與頁首的背景工具類別搭配 `data-bs-theme`。設定 `data-bs-theme="dark"` 會使用淺色導覽文字與品牌文字；`"light"` 則使用深色文字。新版色盤都能使用白字，因此彩色側邊欄或頁首通常搭配 dark：
+
+```html
+<!-- 頁首 -->
+<nav class="app-header navbar navbar-expand text-bg-sky" data-bs-theme="dark">…</nav>
+<!-- 側邊欄 -->
+<aside class="app-sidebar text-bg-navy shadow" data-bs-theme="dark">…</aside>
+```
+
+每個預設外觀也會指定相配的 `data-lte-primary`，讓按鈕與頁面外框一致。儀表板常見外觀可分成四個家族；每個縮圖都會顯示側邊欄、頁首與搭配的強調色。[色彩示範頁](../UI/colors.html)可一鍵套用預設，[主題自訂頁](../generate/theme.html)則能進一步自由混搭側邊欄、導覽列與頁尾。
+
+{skinGroups.map(group => (
+  <div class="mb-4">
+    <h6 class="fw-semibold mb-1">{group.name}</h6>
+    <p class="text-body-secondary mb-2">{group.note}</p>
+    <div class="table-responsive" tabindex="0">
+      <table class="table align-middle mb-0">
+        <thead><tr><th scope="col" class="text-nowrap" style="width: 1%">預覽</th><th scope="col">外觀</th><th scope="col">頁首</th><th scope="col">側邊欄</th><th scope="col">主色</th><th scope="col">設計說明</th></tr></thead>
+        <tbody>{skins.filter(s => s.group === group.name).map(s => (<tr><td><SkinPreview skin={s} size="sm" /></td><td class="text-nowrap fw-semibold">{s.name}</td><td class="text-nowrap"><code>{s.header.cls}</code> · <code>{s.header.theme}</code></td><td class="text-nowrap"><code>{s.sidebar.cls}</code> · <code>{s.sidebar.theme}</code></td><td class="text-nowrap"><code>{s.primary}</code></td><td>{s.note}</td></tr>))}</tbody>
+      </table>
+    </div>
+  </div>
+))}
+
+`bg-body`、`bg-body-secondary` 和 `bg-body-tertiary` 是 Bootstrap 內建的表面色彩工具類別，會依照元素的 `data-bs-theme` 自動變化，因此預設外觀會顯示深色側邊欄。其他 `text-bg-*` 與 `bg-gradient-*` 類別則需要載入 `adminlte-colors.css`。
+
+##### 儀表板色彩組合：小工具列應該選哪四種？
+
+小型資訊方塊常常會同時使用四種顏色，若只憑個人喜好挑選，整排容易顯得雜亂。以下組合依色相關係設計，可直接使用，也可作為起點。
+
+<div class="table-responsive">
+  <table class="table align-middle">
+    <thead><tr><th>組合</th><th>類別</th><th>搭配原因</th></tr></thead>
+    <tbody>{sets.map(s => (<tr><td class="text-nowrap fw-semibold">{s.name}</td><td class="text-nowrap">{s.colors.map(c => <span class={`badge text-bg-${c} me-1`}>{c}</span>)}</td><td>{s.why}</td></tr>))}</tbody>
+  </table>
+</div>
+
+##### 新增品牌色
+
+**建議使用 Sass。** 在匯入入口前設定 `$lte-palette-custom`，自訂色彩就會取得與內建色彩相同的變數、工具類別與元件支援。若名稱與既有色彩相同，就會覆寫原本色值。
+
+```scss
+// your-adminlte.scss
+$lte-palette-custom: (
+  "brand": #0f766e,      // 新色彩 → .bg-brand、.text-bg-brand、.card-brand…
+  "sky":   #0369a1       // 將既有 sky 調整成品牌藍
+);
+@import "admin-lte/src/scss/adminlte-colors";
+```
+
+這也會產生 `data-lte-primary="brand"`。因此在 `<html data-lte-primary="brand">` 設定後，Bootstrap 的 primary 元件就會改用品牌色，並取得正確的 hover 色階與對比文字。
+
+若只想輸出自己的色彩、不需要內建 14 種色彩，可直接設定 `$lte-palette`：
+
+```scss
+$lte-palette: (
+  "brand": #0f766e,
+  "brand-dark": #134e4a,
+  "brand-warm": #b45309
+);
+@import "admin-lte/src/scss/adminlte-colors";
+```
+
+另外還有兩個設定：
+
+- `$lte-palette-aliases`：為現有色彩建立其他名稱，產生相同的 CSS 類別。AdminLTE 3 專案可用 `("lightblue": "sky", "maroon": "pink")` 恢復舊名稱。
+- `$lte-palette-min-contrast-ratio`：Bootstrap 的 `color-contrast()` 選擇 `.text-bg-*`、漸層與卡片標題文字時，要求的最低對比度。預設為 4.5（一般文字 WCAG AA）；若白字不合格會改用黑字。3 則可用於大型文字與 UI 元件。
+- `$lte-palette-contrast`：使用 `"wcag"`（預設）或 `"yiq"`，後者是 Bootstrap 4 / AdminLTE 3 的亮度規則，門檻為 150，深色文字為 `#1f2d3d`。v3 色盤使用 yiq；自訂色盤也可採用舊版規則。
+
+**如何挑選合適的品牌色？** 最重要的是白字對比度至少 4.5:1，這能確保 `.text-bg-brand`、小型資訊方塊與品牌側邊欄都清楚易讀。多數品牌藍、綠、紫能通過；明亮的橘、黃、青色通常不行。[示範頁檢查工具](../UI/colors.html#brand-hex)會顯示對比值、提供同色相但加深至合格的建議、提醒與既有色彩過於接近，並產生 Sass 程式碼。
+
+**不使用 Sass：** 若直接使用預先編譯的 CSS，也能手動新增一種色彩。以下是單一色彩需要的基本結構：
+
+```css
+:root, [data-bs-theme="light"] {
+  --bs-brand: #0f766e;
+  --bs-brand-rgb: 15, 118, 110;
+  --bs-brand-text-emphasis: #062f2c;
+  --bs-brand-bg-subtle: #cfe4e2;
+  --bs-brand-border-subtle: #9fc8c5;
+}
+[data-bs-theme="dark"] {
+  --bs-brand-text-emphasis: #6fada8;
+  --bs-brand-bg-subtle: #031816;
+  --bs-brand-border-subtle: #094742;
+}
+.bg-brand { --bs-bg-opacity: 1; background-color: rgba(var(--bs-brand-rgb), var(--bs-bg-opacity)) !important; }
+.text-bg-brand { color: #fff !important; background-color: rgba(var(--bs-brand-rgb), var(--bs-bg-opacity, 1)) !important; }
+.text-brand { --bs-text-opacity: 1; color: rgba(var(--bs-brand-rgb), var(--bs-text-opacity)) !important; }
+.border-brand { --bs-border-opacity: 1; border-color: rgba(var(--bs-brand-rgb), var(--bs-border-opacity)) !important; }
+.card-brand, .bg-brand, .text-bg-brand {
+  --lte-card-variant-bg: #0f766e; --lte-card-variant-bg-rgb: 15, 118, 110;
+  --lte-card-variant-color: #fff; --lte-card-variant-color-rgb: 255, 255, 255;
+}
+```
+
+##### 色盤的設計方式
+
+14 種色彩不是靠猜測挑選，而是由 `scripts/palette.mjs` 依照 OKLCH 色彩空間計算產生。OKLCH 是一種感知均勻的色彩模型，Tailwind v4 與 Radix 也使用類似方法建立色盤。
+
+<div class="row g-4 align-items-start my-2">
+  <div class="col-lg-5">
+    <PaletteWheel />
+    <p class="small text-body-secondary mt-2 mb-0">角度代表色相，距離中心代表彩度。實心點是本色盤；空心圓是 Bootstrap 的 primary、success、danger、warning、info。靠近中心、未標示的點是五種中性色：navy、steel、slate、graphite、midnight。</p>
+  </div>
+  <div class="col-lg-7">
+    <ol class="mb-0">
+      <li class="mb-3"><strong>讓對比度一致。</strong> 每種彩色都選擇該色相中仍能讓白字達到 4.6:1 的最亮色值。亮度約為 OKLCH L 0.55–0.59，與 Bootstrap 的 primary、success、danger 視覺重量接近，避免一排小工具有某個顏色特別刺眼。</li>
+      <li class="mb-3"><strong>填補色相空隙。</strong> Bootstrap 已使用紅（21°）、黃（85°）、綠（157°）、青（218°）與藍（260°）。新色盤與它們至少相差 17°，彼此至少相差 20°，讓兩種色彩系統可以安全混用。</li>
+      <li class="mb-0"><strong>限制彩度，並為中性色加入色調。</strong> 彩度上限為 0.20，避免靛色與紫色過度搶眼。五種中性色帶有冷色調（色相約 255–287°），不是純灰色；亮度層級則適合用於側邊欄等管理介面。</li>
+    </ol>
+  </div>
+</div>
+
+執行 `npm run palette` 可依照這些目標重新產生色盤；執行 `npm run palette -- --check` 與單元測試，會驗證對比度、色相間距，以及 Sass 色盤和示範資料是否一致。
+
+##### 無障礙與深色模式
+
+- **新版設計色盤：** 每種色彩搭配白字都能達到至少 4.5:1（最低為 4.6:1），因此 `.text-bg-*` 不需要個別例外，示範頁也能通過 axe 無障礙檢查。
+- **v3 色盤：** 保留歷史色值，其中八種顏色的文字對比未達 4.5:1。可用 `data-lte-contrast="aa"` 修正，詳見上方說明。
+- **純色工具類別：** `.bg-*`、`.text-bg-*` 在兩種模式下保持相同，與 Bootstrap 原生行為一致。淡色變數與 `.callout-*` 則會依照 `data-bs-theme="dark"` 切換。
+- **文字與連結工具類別：** 在彩色背景上使用 `.text-*` 和 `.link-*` 時，仍須自行確認對比度，這與 Bootstrap 主題色彩相同。
+
+##### 從 AdminLTE 3 遷移
+
+v3 的擴充色彩包含 lightblue、navy、olive、lime、fuchsia、maroon，以及 Bootstrap 4 的命名色彩，其中有些白字對比度低於 4:1。新版保留有用的名稱（navy、olive、fuchsia），並重新設計其他色彩：
+
+| AdminLTE 3 | 新版對應 | 說明 |
+|---|---|---|
+| `bg-lightblue` | `text-bg-sky` | 相同色相，調整至白字合格 |
+| `bg-maroon` | `text-bg-pink` | |
+| `bg-navy` / `bg-olive` / `bg-fuchsia` | 同名 | 色值重新設計 |
+| `bg-lime` | — | 沒有能搭配白字的 lime；建議使用 `text-bg-olive` 或 Bootstrap 的 `text-bg-warning` |
+| `bg-purple`、`bg-teal`、`bg-orange`、`bg-indigo` 等 | `text-bg-violet`、`text-bg-teal`、`text-bg-orange`、`text-bg-indigo` | 請參閱色盤表 |
+| `sidebar-dark-primary`、`navbar-light` 等 | `text-bg-*` + `data-bs-theme` | 請參閱外觀配置 |
+| `bg-gradient-*` | `bg-gradient-*` | 保留，適用於擴充色彩與主題色彩 |
+
+要讓既有程式碼繼續運作，有兩種方式：載入 `adminlte-colors-v3.css`，恢復所有 v3 名稱與原始色值；或使用新版設計色盤，再加上別名設定：`$lte-palette-aliases: ("lightblue": "sky", "maroon": "pink");`。
