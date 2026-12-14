@@ -1,0 +1,143 @@
+---
+const title = "AdminLTE 4｜繁體中文儀表板示範";
+---
+<!doctype html>
+<html lang="zh-TW" data-bs-theme="light">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="description" content="AdminLTE 4 繁體中文（zh-TW）互動式儀表板示範，支援繁體中文與英文切換。" />
+  <title>{title}</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/admin-lte@4.10.5/dist/css/adminlte.min.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.2/font/bootstrap-icons.min.css" />
+  <style>
+    body { min-height: 100vh; }
+    .demo-header { background: var(--bs-body-bg); border-bottom: 1px solid var(--bs-border-color); }
+    .metric-icon { font-size: 2rem; opacity: .72; }
+    .chart-wrap { min-height: 280px; position: relative; }
+    .language-control { min-width: 132px; }
+    .table td, .table th { vertical-align: middle; }
+    .demo-footer { color: var(--bs-secondary-color); }
+  </style>
+</head>
+<body class="layout-fixed sidebar-expand-lg bg-body-tertiary">
+  <div class="app-wrapper">
+    <nav class="app-header navbar navbar-expand bg-body">
+      <div class="container-fluid">
+        <a class="navbar-brand fw-semibold" href="./zh-TW.html">AdminLTE 4</a>
+        <div class="ms-auto d-flex align-items-center gap-2">
+          <a class="btn btn-outline-secondary btn-sm" href="./index.html" data-i18n="englishDemo">English demo</a>
+          <select id="languagePicker" class="form-select form-select-sm language-control" aria-label="Language">
+            <option value="zh-TW">繁體中文</option>
+            <option value="en">English</option>
+          </select>
+          <button id="themeToggle" class="btn btn-outline-secondary btn-sm" type="button" aria-label="切換深色模式"><i class="bi bi-moon-stars"></i></button>
+        </div>
+      </div>
+    </nav>
+    <aside class="app-sidebar bg-body-secondary shadow" data-bs-theme="dark">
+      <div class="sidebar-brand"><span class="brand-text fw-light">AdminLTE 4</span></div>
+      <div class="sidebar-wrapper">
+        <nav class="mt-2">
+          <ul class="nav sidebar-menu flex-column" role="menu">
+            <li class="nav-header" data-i18n="workspace">工作區</li>
+            <li class="nav-item"><a href="#dashboard" class="nav-link active"><i class="nav-icon bi bi-speedometer2"></i><p data-i18n="dashboard">儀表板</p></a></li>
+            <li class="nav-item"><a href="#analytics" class="nav-link"><i class="nav-icon bi bi-graph-up"></i><p data-i18n="analytics">分析報表</p></a></li>
+            <li class="nav-item"><a href="#orders" class="nav-link"><i class="nav-icon bi bi-table"></i><p data-i18n="orders">訂單管理</p></a></li>
+            <li class="nav-item"><a href="#form" class="nav-link"><i class="nav-icon bi bi-ui-checks"></i><p data-i18n="forms">表單元件</p></a></li>
+            <li class="nav-header" data-i18n="resources">資源</li>
+            <li class="nav-item"><a href="https://adminlte.io/themes/v4/docs/introduction.html" target="_blank" rel="noreferrer" class="nav-link"><i class="nav-icon bi bi-book"></i><p data-i18n="documentation">官方文件</p></a></li>
+            <li class="nav-item"><a href="https://github.com/ColorlibHQ/AdminLTE" target="_blank" rel="noreferrer" class="nav-link"><i class="nav-icon bi bi-github"></i><p>GitHub</p></a></li>
+          </ul>
+        </nav>
+      </div>
+    </aside>
+    <main class="app-main" id="dashboard">
+      <div class="app-content-header">
+        <div class="container-fluid">
+          <div class="row">
+            <div class="col-sm-6"><h1 class="mb-0" data-i18n="dashboard">儀表板</h1></div>
+            <div class="col-sm-6"><ol class="breadcrumb float-sm-end"><li class="breadcrumb-item"><a href="#" data-i18n="home">首頁</a></li><li class="breadcrumb-item active" data-i18n="dashboard">儀表板</li></ol></div>
+          </div>
+        </div>
+      </div>
+      <div class="app-content"><div class="container-fluid">
+        <div class="alert alert-info alert-dismissible" role="status">
+          <i class="bi bi-translate me-2"></i><strong data-i18n="previewTitle">繁體中文介面預覽</strong>：
+          <span data-i18n="previewDescription">這是一個可操作的 zh-TW 示範頁面。使用右上角選單即可切換英文與繁體中文。</span>
+        </div>
+        <div class="row">
+          <div class="col-lg-3 col-6"><div class="small-box text-bg-primary"><div class="inner"><h3>1,250</h3><p data-i18n="newOrders">新增訂單</p></div><div class="icon"><i class="bi bi-cart metric-icon"></i></div><a href="#orders" class="small-box-footer"><span data-i18n="moreInfo">更多資訊</span> <i class="bi bi-arrow-right"></i></a></div></div>
+          <div class="col-lg-3 col-6"><div class="small-box text-bg-success"><div class="inner"><h3>53.2<sup class="fs-5">%</sup></h3><p data-i18n="conversion">轉換率</p></div><div class="icon"><i class="bi bi-bar-chart metric-icon"></i></div><a href="#analytics" class="small-box-footer"><span data-i18n="moreInfo">更多資訊</span> <i class="bi bi-arrow-right"></i></a></div></div>
+          <div class="col-lg-3 col-6"><div class="small-box text-bg-warning"><div class="inner"><h3>428</h3><p data-i18n="newMembers">新增會員</p></div><div class="icon"><i class="bi bi-people metric-icon"></i></div><a href="#orders" class="small-box-footer"><span data-i18n="moreInfo">更多資訊</span> <i class="bi bi-arrow-right"></i></a></div></div>
+          <div class="col-lg-3 col-6"><div class="small-box text-bg-danger"><div class="inner"><h3> NT$ 86K</h3><p data-i18n="revenue">總營收</p></div><div class="icon"><i class="bi bi-currency-dollar metric-icon"></i></div><a href="#analytics" class="small-box-footer"><span data-i18n="moreInfo">更多資訊</span> <i class="bi bi-arrow-right"></i></a></div></div>
+        </div>
+        <div class="row" id="analytics">
+          <div class="col-lg-8"><div class="card"><div class="card-header"><h3 class="card-title" data-i18n="salesOverview">銷售概況</h3><div class="card-tools"><span class="badge text-bg-primary" data-i18n="thisYear">本年度</span></div></div><div class="card-body"><div class="chart-wrap"><canvas id="salesChart" role="img" aria-label="Sales chart"></canvas></div></div></div></div>
+          <div class="col-lg-4"><div class="card"><div class="card-header"><h3 class="card-title" data-i18n="quickInfo">快速摘要</h3></div><div class="card-body"><div class="d-flex justify-content-between mb-2"><span data-i18n="completed">已完成</span><strong>78%</strong></div><div class="progress mb-3"><div class="progress-bar bg-success" style="width:78%"></div></div><div class="d-flex justify-content-between mb-2"><span data-i18n="processing">處理中</span><strong>16%</strong></div><div class="progress mb-3"><div class="progress-bar bg-info" style="width:16%"></div></div><div class="d-flex justify-content-between mb-2"><span data-i18n="pending">待處理</span><strong>6%</strong></div><div class="progress"><div class="progress-bar bg-warning" style="width:6%"></div></div></div></div></div>
+        </div>
+        <div class="row" id="orders">
+          <div class="col-12"><div class="card"><div class="card-header"><h3 class="card-title" data-i18n="recentOrders">最近訂單</h3><div class="card-tools"><button class="btn btn-primary btn-sm" id="exportButton"><i class="bi bi-download me-1"></i><span data-i18n="export">匯出</span></button></div></div><div class="card-body table-responsive p-0"><table class="table table-hover mb-0"><thead><tr><th data-i18n="orderId">訂單編號</th><th data-i18n="customer">客戶</th><th data-i18n="product">商品</th><th data-i18n="amount">金額</th><th data-i18n="status">狀態</th><th data-i18n="date">日期</th></tr></thead><tbody>
+          <tr><td>#ORD-1024</td><td>王小明</td><td data-i18n="productOne">專業方案</td><td>NT$ 3,600</td><td><span class="badge text-bg-success" data-i18n="paid">已付款</span></td><td>2026/12/14</td></tr>
+          <tr><td>#ORD-1023</td><td>陳美玲</td><td data-i18n="productTwo">入門方案</td><td>NT$ 990</td><td><span class="badge text-bg-warning" data-i18n="pending">待處理</span></td><td>2026/12/13</td></tr>
+          <tr><td>#ORD-1022</td><td>林志豪</td><td data-i18n="productThree">企業方案</td><td>NT$ 8,800</td><td><span class="badge text-bg-danger" data-i18n="cancelled">已取消</span></td><td>2026/12/12</td></tr>
+          </tbody></table></div><div class="card-footer clearfix"><span data-i18n="showingRows">顯示第 1 至 3 筆，共 3 筆</span></div></div></div>
+        </div>
+        <div class="row" id="form">
+          <div class="col-lg-6"><div class="card"><div class="card-header"><h3 class="card-title" data-i18n="formDemo">表單示範</h3></div><form id="demoForm"><div class="card-body"><div class="mb-3"><label class="form-label" for="name" data-i18n="fullName">姓名</label><input class="form-control" id="name" name="name" required placeholder="請輸入姓名" data-i18n-placeholder="namePlaceholder"></div><div class="mb-3"><label class="form-label" for="email" data-i18n="email">電子郵件</label><input class="form-control" id="email" type="email" required placeholder="name@example.com"></div><div class="mb-3"><label class="form-label" for="period" data-i18n="startDate">開始日期</label><input class="form-control" id="period" type="date"></div><div class="form-check"><input class="form-check-input" type="checkbox" id="agree" required><label class="form-check-label" for="agree" data-i18n="agree">我已閱讀並同意相關條款</label></div></div><div class="card-footer"><button class="btn btn-primary" type="submit" data-i18n="submit">送出</button><button class="btn btn-secondary ms-2" type="reset" data-i18n="reset">重設</button></div></form></div></div>
+          <div class="col-lg-6"><div class="card card-outline card-primary"><div class="card-header"><h3 class="card-title" data-i18n="componentNotes">元件與語系說明</h3></div><div class="card-body"><p data-i18n="componentText">此示範使用 AdminLTE 4 與 Bootstrap 5 元件，包含側邊導覽、資訊卡、圖表、表格、表單、狀態標籤及深色模式。</p><ul><li data-i18n="localeLine">語系代碼：zh-TW</li><li data-i18n="dateLine">日期格式：依語系使用 Intl.DateTimeFormat</li><li data-i18n="switchLine">語言切換：即時切換，不需重新載入</li></ul><div id="todayLabel" class="text-body-secondary small"></div></div></div></div>
+        </div>
+      </div></div>
+    </main>
+    <footer class="app-footer"><div class="float-end d-none d-sm-inline" data-i18n="footerTagline">繁體中文示範版本</div><strong>Copyright © 2014-2026 <a href="https://adminlte.io">AdminLTE.io</a>.</strong> <span data-i18n="rights">版權所有。</span></footer>
+  </div>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/admin-lte@4.10.5/dist/js/adminlte.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.1/dist/chart.umd.min.js"></script>
+  <script is:inline>
+    const messages = {
+      "zh-TW": {
+        englishDemo:"英文版示範",workspace:"工作區",dashboard:"儀表板",analytics:"分析報表",orders:"訂單管理",forms:"表單元件",resources:"資源",documentation:"官方文件",home:"首頁",
+        previewTitle:"繁體中文介面預覽",previewDescription:"這是一個可操作的 zh-TW 示範頁面。使用右上角選單即可切換英文與繁體中文。",
+        newOrders:"新增訂單",conversion:"轉換率",newMembers:"新增會員",revenue:"總營收",moreInfo:"更多資訊",salesOverview:"銷售概況",thisYear:"本年度",quickInfo:"快速摘要",completed:"已完成",processing:"處理中",pending:"待處理",recentOrders:"最近訂單",export:"匯出",orderId:"訂單編號",customer:"客戶",product:"商品",amount:"金額",status:"狀態",date:"日期",productOne:"專業方案",productTwo:"入門方案",productThree:"企業方案",paid:"已付款",cancelled:"已取消",showingRows:"顯示第 1 至 3 筆，共 3 筆",formDemo:"表單示範",fullName:"姓名",namePlaceholder:"請輸入姓名",email:"電子郵件",startDate:"開始日期",agree:"我已閱讀並同意相關條款",submit:"送出",reset:"重設",componentNotes:"元件與語系說明",componentText:"此示範使用 AdminLTE 4 與 Bootstrap 5 元件，包含側邊導覽、資訊卡、圖表、表格、表單、狀態標籤及深色模式。",localeLine:"語系代碼：zh-TW",dateLine:"日期格式：依語系使用 Intl.DateTimeFormat",switchLine:"語言切換：即時切換，不需重新載入",footerTagline:"繁體中文示範版本",rights:"版權所有。",chartSales:"銷售額",chartOrders:"訂單數",formSuccess:"表單已成功送出（示範）。"
+      },
+      en: {
+        englishDemo:"English demo",workspace:"WORKSPACE",dashboard:"Dashboard",analytics:"Analytics",orders:"Orders",forms:"Form elements",resources:"RESOURCES",documentation:"Documentation",home:"Home",
+        previewTitle:"Traditional Chinese interface preview",previewDescription:"This is an interactive zh-TW demo. Use the selector at the top right to switch between English and Traditional Chinese.",
+        newOrders:"New orders",conversion:"Conversion rate",newMembers:"New members",revenue:"Total revenue",moreInfo:"More info",salesOverview:"Sales overview",thisYear:"This year",quickInfo:"Quick summary",completed:"Completed",processing:"Processing",pending:"Pending",recentOrders:"Recent orders",export:"Export",orderId:"Order ID",customer:"Customer",product:"Product",amount:"Amount",status:"Status",date:"Date",productOne:"Professional plan",productTwo:"Starter plan",productThree:"Enterprise plan",paid:"Paid",cancelled:"Cancelled",showingRows:"Showing 1 to 3 of 3 entries",formDemo:"Form demo",fullName:"Full name",namePlaceholder:"Enter your name",email:"Email address",startDate:"Start date",agree:"I have read and agree to the terms",submit:"Submit",reset:"Reset",componentNotes:"Components and locale",componentText:"This demo uses AdminLTE 4 and Bootstrap 5 components, including sidebar navigation, info boxes, charts, tables, forms, status badges and dark mode.",localeLine:"Locale: zh-TW",dateLine:"Date formatting: Intl.DateTimeFormat by locale",switchLine:"Language switch: instant, no reload required",footerTagline:"Traditional Chinese demo",rights:"All rights reserved.",chartSales:"Sales",chartOrders:"Orders",formSuccess:"Form submitted successfully (demo)."
+      }
+    };
+    const picker = document.getElementById("languagePicker");
+    function setLanguage(locale) {
+      const dict = messages[locale] || messages["zh-TW"];
+      document.documentElement.lang = locale;
+      document.querySelectorAll("[data-i18n]").forEach(el => { const key=el.dataset.i18n; if(dict[key]) el.textContent=dict[key]; });
+      document.querySelectorAll("[data-i18n-placeholder]").forEach(el => { const key=el.dataset.i18nPlaceholder; if(dict[key]) el.placeholder=dict[key]; });
+      document.getElementById("todayLabel").textContent = new Intl.DateTimeFormat(locale,{dateStyle:"full"}).format(new Date());
+      if (window.salesChart) {
+        window.salesChart.data.datasets[0].label = dict.chartSales;
+        window.salesChart.data.datasets[1].label = dict.chartOrders;
+        window.salesChart.update();
+      }
+      try { localStorage.setItem("adminlte-demo-locale", locale); } catch {}
+    }
+    picker.addEventListener("change", e => setLanguage(e.target.value));
+    document.getElementById("themeToggle").addEventListener("click", () => {
+      const root=document.documentElement; const next=root.getAttribute("data-bs-theme")==="dark"?"light":"dark"; root.setAttribute("data-bs-theme",next);
+    });
+    document.getElementById("demoForm").addEventListener("submit", e => { e.preventDefault(); const locale=picker.value; alert(messages[locale].formSuccess); });
+    document.getElementById("exportButton").addEventListener("click", () => {
+      const rows=[["Order ID","Customer","Product","Amount","Status","Date"],["ORD-1024","王小明","Professional plan","NT$ 3,600","Paid","2026-12-14"],["ORD-1023","陳美玲","Starter plan","NT$ 990","Pending","2026-12-13"],["ORD-1022","林志豪","Enterprise plan","NT$ 8,800","Cancelled","2026-12-12"]];
+      const csv="\uFEFF"+rows.map(row=>row.map(v=>'"'+String(v).replaceAll('"','""')+'"').join(",")).join("\n");
+      const url=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8"})); const a=document.createElement("a"); a.href=url; a.download="adminlte-orders.csv"; a.click(); URL.revokeObjectURL(url);
+    });
+    window.addEventListener("DOMContentLoaded", () => {
+      if(window.Chart) {
+        window.salesChart=new Chart(document.getElementById("salesChart"),{type:"line",data:{labels:["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"],datasets:[{label:"銷售額",data:[12,19,15,25,22,30,28,35,32,40,38,48],borderColor:"#0d6efd",backgroundColor:"rgba(13,110,253,.12)",fill:true,tension:.35},{label:"訂單數",data:[8,12,10,17,16,21,19,25,23,29,27,34],borderColor:"#20c997",tension:.35,yAxisID:"y1"}]},options:{responsive:true,maintainAspectRatio:false,interaction:{mode:"index",intersect:false},scales:{y:{beginAtZero:true},y1:{beginAtZero:true,position:"right",grid:{drawOnChartArea:false}}}}});
+      }
+      let saved="zh-TW"; try { saved=localStorage.getItem("adminlte-demo-locale")||saved; } catch {}
+      picker.value=saved; setLanguage(saved);
+    });
+  </script>
+</body>
+</html>

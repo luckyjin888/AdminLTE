@@ -307,3 +307,14 @@ loaded from a CDN on the pages that use it — it is not a dependency of the `ad
 [Unsplash](https://unsplash.com/),
 [Uifaces](http://uifaces.com/),
 [Unavatar](https://unavatar.io/)
+
+
+## Traditional Chinese (Taiwan) demo
+
+A Traditional Chinese (`zh-TW`) interactive dashboard preview is available in this fork. It keeps the original English demo intact and supports switching between English and Traditional Chinese:
+
+- [繁體中文互動示範](https://luckyjin888.github.io/AdminLTE/zh-TW.html) *(after GitHub Pages is enabled for this fork)*
+- [繁體中文化說明與使用方式](TRADITIONAL-CHINESE.md)
+- Locale dictionary: `src/html/locales/zh-TW.json`
+
+To preview locally, run `npm ci` and `npm run build`, then serve the generated `dist` directory. The page is generated from `src/html/pages/zh-TW.astro`.
