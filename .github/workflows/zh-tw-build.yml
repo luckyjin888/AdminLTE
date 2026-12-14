@@ -31,7 +31,7 @@ jobs:
             test -s "dist/zh-TW/docs/$page.html"
             grep -q '<html lang="zh-TW">' "dist/zh-TW/docs/$page.html"
           done
-          for page in miscellaneous info-box small-box card; do
+          for page in miscellaneous info-box small-box card alerts; do
             test -s "dist/zh-TW/docs/components/$page.html"
           done
       - name: Run project tests
