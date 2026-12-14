@@ -9,7 +9,7 @@ const pathSegments = pathname.split("/").filter((segment) => segment !== "")
 const depth = pathSegments.length > 0 ? pathSegments.length - 1 : 0
 const rootPath = depth === 0 ? "./" : "../".repeat(depth)
 const docsPath = "../".repeat(Math.max(0, depth - 1)) + "docs/"
-const javascriptPages = ["layout", "accessibility"]
+const javascriptPages = ["layout", "accessibility", "card-widget"]
 const componentPages = ["miscellaneous", "info-box", "small-box", "card", "alerts", "callout", "ribbons", "main-sidebar", "progress", "accordion", "toasts", "direct-chat", "main-header", "sidebar-menu", "timeline", "tooltips-popovers"]
 const englishHref = componentPages.includes(page) ? rootPath + "docs/components/" + page + ".html" : javascriptPages.includes(page) ? rootPath + "docs/javascript/" + page + ".html" : rootPath + "docs/" + page + ".html"
 ---
@@ -245,7 +245,13 @@ const englishHref = componentPages.includes(page) ? rootPath + "docs/components/
               </li>
               <li class="nav-header">JavaScript 外掛</li>
               <li class="nav-item">
-                <a href={docsPath + "javascript/accessibility.html"} class:list={["nav-link", page === "accessibility" && "active"]}>
+                <a href={docsPath + "javascript/card-widget.html"} class:list={["nav-link", page === "card-widget" && "active"]}>
+                  <i class="nav-icon bi bi-window-stack"></i>
+                  <p>卡片工具外掛</p>
+                </a>
+              </li>
+              <li class="nav-item">
+                <a href={docsPath + "javascript/accessibility.html" class:list={["nav-link", page === "accessibility" && "active"]}>
                   <i class="nav-icon bi bi-universal-access"></i>
                   <p>無障礙功能</p>
                 </a>
