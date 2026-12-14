@@ -234,8 +234,8 @@ const isDocsPage = pathname.includes("/docs/")
       <!--end::Notifications Dropdown Menu-->
 
       <!--begin::Language Menu-->
-      <!-- Markup only: swapping the locale is the application's job. The docs
-           Recipes page shows how to wire this to a real locale switch. -->
+      <!-- Locale links: Traditional Chinese currently has a dedicated dashboard entry.
+           Other locales remain the original markup-only options. -->
       <li class="nav-item dropdown">
         <a
           class="nav-link"
@@ -258,6 +258,7 @@ const isDocsPage = pathname.includes("/docs/")
           <li><a class="dropdown-item" href="#" hreflang="fr">Français</a></li>
           <li><a class="dropdown-item" href="#" hreflang="de">Deutsch</a></li>
           <li><a class="dropdown-item" href="#" hreflang="ar">العربية</a></li>
+          <li><a class="dropdown-item" href={htmlPath + "/zh-TW.html"} hreflang="zh-TW">繁體中文</a></li>
         </ul>
       </li>
       <!--end::Language Menu-->
