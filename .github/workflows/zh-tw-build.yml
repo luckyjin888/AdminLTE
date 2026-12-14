@@ -28,6 +28,6 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: adminlte-zh-tw-build
-          path: dist/html/
+          path: dist/
           if-no-files-found: error
           retention-days: 7
