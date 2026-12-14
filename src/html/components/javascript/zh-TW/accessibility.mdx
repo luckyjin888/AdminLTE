@@ -1,0 +1,100 @@
+# 無障礙功能
+
+無障礙功能模組提供符合 WCAG 2.1 AA 的輔助功能。AdminLTE 載入時會自動初始化這些功能。
+
+## 功能
+
+| 功能 | WCAG 準則 | 說明 |
+|---|---|---|
+| 跳過連結 | 2.4.1 繞過區塊 | 新增「跳至主要內容」及「跳至導覽」連結。 |
+| 焦點管理 | 2.4.3、2.4.7 | 關閉對話框時將焦點還原至觸發元素；支援 Escape 鍵；以 Enter 或空白鍵開啟下拉選單時，將焦點移至第一個項目。 |
+| 鍵盤導覽 | 2.1.1 鍵盤 | 支援選單中的方向鍵，以及自訂按鈕的 Enter／空白鍵操作。 |
+| 減少動態效果 | 2.3.3 動畫 | 遵循 `prefers-reduced-motion`，在使用者要求減少動態效果時停用動畫。 |
+| 即時公告 | 4.1.3 狀態訊息 | 將錯誤與成功訊息通知螢幕閱讀器。 |
+| 錯誤識別 | 3.3.1、3.3.2 | 自動為未標示的輸入欄位補上標籤，並公告表單驗證錯誤。 |
+| 表格無障礙 | 1.3.1 資訊與關係 | 自動為表格標題儲存格加入 `scope` 屬性。 |
+
+## 設定
+
+此模組在 `adminlte.ts` 中初始化，預設會啟用所有功能：
+
+```js
+initAccessibility({
+  announcements: true,
+  skipLinks: true,
+  focusManagement: true,
+  keyboardNavigation: true,
+  reducedMotion: true
+})
+```
+
+將任一選項設為 `false`，即可停用對應功能。
+
+## 公開 API
+
+```js
+import { initAccessibility } from 'admin-lte'
+
+const a11y = initAccessibility()
+
+// 向螢幕閱讀器公告訊息
+a11y.announce('Item saved successfully', 'polite')
+a11y.announce('Form has errors', 'assertive')
+
+// 將焦點移至指定元素
+a11y.focusElement('#my-input')
+
+// 將焦點限制在容器內（適用於自訂對話框）
+a11y.trapFocus(document.querySelector('.my-dialog'))
+
+// 為頁面加入語意地標
+a11y.addLandmarks()
+```
+
+## 工具函式
+
+```js
+import { accessibilityUtils } from 'admin-lte'
+
+// 檢查色彩對比率（WCAG 1.4.3）
+const result = accessibilityUtils.checkColorContrast('rgb(0,0,0)', 'rgb(255,255,255)')
+// { ratio: 21, passes: true }
+
+// 檢查元素是否可取得焦點
+accessibilityUtils.isFocusable(element)
+
+// 為 ARIA 屬性產生唯一 ID
+accessibilityUtils.generateId('modal') // 例如：modal-x7k2m9p4q
+```
+
+## 表單驗證訊息
+
+當含有 HTML5 驗證屬性的欄位（例如 `required`、`type="email"`、`pattern`）驗證失敗時，瀏覽器會觸發 `invalid` 事件。此模組會：
+
+- 在欄位加入 `.is-invalid`，並向螢幕閱讀器公告錯誤。
+- 若頁面已經為欄位提供訊息，模組會沿用該訊息。它會檢查欄位旁的 `.invalid-feedback` 或 `.invalid-tooltip`、欄位所屬的 `.input-group` 或 `.form-check`，以及欄位 `aria-describedby` 所指向的元素。若已有訊息，就不會再新增。
+- 若沒有現成訊息，模組會建立 `.invalid-feedback`，放入瀏覽器提供的 `validationMessage`，並透過 `aria-describedby` 與欄位連結。
+- 當欄位值再次有效（觸發 `input` 或 `change`）時，模組會移除自己加入的 `.is-invalid`，並清除自動產生的訊息。你自己的程式碼加入的 `.is-invalid`（例如伺服器端錯誤）不會被移除。
+
+若要自行處理欄位驗證，請在欄位加入 `disable-adminlte-validations` 類別：
+
+```html
+<input type="email" class="form-control disable-adminlte-validations" required>
+```
+
+## CSS 類別
+
+| 類別 | 說明 |
+|---|---|
+| `skip-links` | 放置跳過導覽連結的容器。 |
+| `skip-link` | 單一跳過連結；只有取得焦點時才顯示。 |
+| `reduce-motion` | 使用者偏好減少動態效果時，加入至 `<body>`。 |
+| `sr-only` | 只提供給螢幕閱讀器閱讀的隱藏內容。 |
+| `live-region` | 用於動態公告的 ARIA 即時區域。 |
+| `disable-adminlte-validations` | 加在輸入欄位上，可略過上述表單驗證處理。 |
+
+## 注意事項
+
+- 此模組會整合 Bootstrap 的 Modal 與 Dropdown 事件，以管理焦點。
+- 對話框的 Escape 鍵處理會交由 Bootstrap 控制，以尊重 `keyboard: false` 設定及堆疊中的對話框。
+- 任何具有 HTML5 驗證屬性的輸入欄位，都會自動使用表單驗證公告功能。
