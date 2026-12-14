@@ -1,0 +1,138 @@
+import Example from "@components/docs/_example.astro"
+
+主導覽列（Main Header）位於頁面最上方，通常放置側邊欄開關、主要連結、搜尋欄、訊息通知、語言選單和使用者選單。AdminLTE 4 使用 Bootstrap 5 的 Navbar 結構，並提供自己的版面樣式。
+
+##### 基本導覽列
+
+最外層使用 `.app-header.navbar`，內部放入 `.container-fluid`。左側和右側的項目分別放在 `.navbar-nav` 中。使用 `.ms-auto` 可以把右側項目推到最右邊。
+
+export const basic = `
+<nav class="app-header navbar navbar-expand bg-body" aria-label="主要導覽">
+  <div class="container-fluid">
+    <ul class="navbar-nav">
+      <li class="nav-item">
+        <a class="nav-link" data-lte-toggle="sidebar" href="#" role="button" aria-label="開啟或關閉側邊欄">
+          <i class="bi bi-list" aria-hidden="true"></i>
+        </a>
+      </li>
+      <li class="nav-item d-none d-md-block"><a href="#" class="nav-link">首頁</a></li>
+      <li class="nav-item d-none d-md-block"><a href="#" class="nav-link">聯絡我們</a></li>
+    </ul>
+    <ul class="navbar-nav ms-auto">
+      <li class="nav-item">
+        <a class="nav-link" href="#" aria-label="訊息，3 則未讀">
+          <i class="bi bi-chat-text" aria-hidden="true"></i>
+          <span class="navbar-badge badge text-bg-danger">3</span>
+        </a>
+      </li>
+      <li class="nav-item dropdown">
+        <a class="nav-link" href="#" data-bs-toggle="dropdown" aria-expanded="false" aria-label="開啟使用者選單">
+          <img src="../../assets/img/user2-160x160.jpg" class="user-image rounded-circle shadow" alt="" />
+          <span class="d-none d-xl-inline">王小明</span>
+        </a>
+        <ul class="dropdown-menu dropdown-menu-lg dropdown-menu-end">
+          <li class="user-header text-bg-primary">
+            <img src="../../assets/img/user2-160x160.jpg" class="rounded-circle shadow" alt="" />
+            <p>王小明 - 網站管理員<small>加入時間：2023 年 11 月</small></p>
+          </li>
+          <li class="user-footer">
+            <a href="#" class="btn btn-outline-secondary">個人資料</a>
+            <form method="post" action="/logout" class="float-end">
+              <button type="submit" class="btn btn-outline-danger">登出</button>
+            </form>
+          </li>
+        </ul>
+      </li>
+    </ul>
+  </div>
+</nav>
+`
+
+<Example title="主導覽列" code={basic} />
+
+##### 搜尋欄
+
+桌面版可以在導覽列中加入搜尋表單。請使用 `role="search"`，並為輸入框提供標籤。若只想在較大的螢幕顯示，可以使用 `.d-none.d-xl-block`。
+
+~~~html
+<form class="navbar-search d-none d-xl-block ms-3" role="search" action="/search">
+  <label for="navbar-search-input" class="visually-hidden">搜尋</label>
+  <div class="navbar-search-field">
+    <input
+      type="search"
+      id="navbar-search-input"
+      name="q"
+      class="form-control"
+      placeholder="搜尋……"
+      autocomplete="off"
+    />
+    <button class="navbar-search-submit" type="submit" aria-label="送出搜尋">
+      <i class="bi bi-search" aria-hidden="true"></i>
+    </button>
+  </div>
+</form>
+~~~
+
+在小螢幕上，搜尋輸入框通常會隱藏，改用連結前往獨立搜尋頁面。請確保桌面和手機使用者都能找到搜尋功能。
+
+##### 訊息與通知選單
+
+訊息和通知可以使用 Bootstrap Dropdown。未讀數字可放在 `.navbar-badge` 中，選單項目則使用 `.dropdown-item`。
+
+~~~html
+<a class="nav-link" data-bs-toggle="dropdown" href="#" aria-label="通知，15 則未讀">
+  <i class="bi bi-bell-fill" aria-hidden="true"></i>
+  <span class="navbar-badge badge text-bg-warning">15</span>
+</a>
+<div class="dropdown-menu dropdown-menu-lg dropdown-menu-end">
+  <span class="dropdown-item dropdown-header">15 則通知</span>
+  <div class="dropdown-divider"></div>
+  <a href="#" class="dropdown-item">
+    <i class="bi bi-envelope me-2" aria-hidden="true"></i>
+    4 則新訊息
+    <span class="float-end text-secondary fs-7">3 分鐘前</span>
+  </a>
+  <a href="#" class="dropdown-item dropdown-footer">查看所有通知</a>
+</div>
+~~~
+
+範例中的數字和訊息只是展示內容。實際專案應由後端或應用程式資料更新未讀數量，並確保使用者只能看到自己有權限讀取的訊息。
+
+##### 使用者選單
+
+使用 `.user-menu` 和 `.dropdown-menu` 建立使用者選單。常見內容包括頭像、姓名、職稱、個人資料和登出操作。
+
+登出應使用 POST 表單，並由伺服器驗證 CSRF Token。不要使用會改變登入狀態的 GET 連結。
+
+##### 手機與響應式版面
+
+- `.d-none.d-md-block`：只在中型及以上螢幕顯示項目。
+- `.d-xl-none`：只在超大型螢幕以下顯示項目。
+- `.ms-auto`：把右側導覽項目推到容器右側。
+- `.dropdown-menu-end`：讓下拉選單靠右對齊。
+- 在小螢幕上，AdminLTE 會調整頁首下拉選單寬度，避免選單超出畫面。
+
+Bootstrap 的 Navbar 內部下拉選單會依導覽列規則定位，不一定需要 Popper 重新計算位置。鍵盤使用者可用方向鍵在具有 `.dropdown-item` 的選單項目間移動；使用者選單中的其他連結和按鈕則可用 Tab 鍵到達。
+
+##### 無障礙設計
+
+- 每個只有圖示的按鈕或連結都要有清楚的 `aria-label`。
+- 未讀數量應包含在標籤中，例如「通知，15 則未讀」，不要只讓螢幕閱讀器讀到數字。
+- 純裝飾圖示加上 `aria-hidden="true"`。
+- 搜尋輸入框必須有標籤，即使標籤使用 `.visually-hidden` 隱藏也可以。
+- 下拉選單觸發按鈕應保留 Bootstrap 的 `data-bs-toggle="dropdown"` 和適當的展開狀態。
+- 使用者頭像若旁邊已顯示姓名，可設定空的 `alt=""`，避免重複朗讀。
+
+##### 常見問題
+
+**為什麼手機看不到完整連結？**
+
+檢查連結是否使用了 `.d-none.d-md-block` 等響應式工具類別。這些類別會依螢幕寬度隱藏項目。請為手機提供替代入口。
+
+**為什麼下拉選單被裁切？**
+
+檢查頁首或外層容器是否設定了 `overflow: hidden`，以及選單是否使用 `.dropdown-menu-end`。也請在窄螢幕實際測試。
+
+**如何切換側邊欄？**
+
+在按鈕上使用 `data-lte-toggle="sidebar"`。按鈕應設定 `aria-label`，讓使用輔助科技的人知道它的用途。
