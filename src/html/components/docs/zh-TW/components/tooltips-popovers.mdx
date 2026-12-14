@@ -1,0 +1,163 @@
+import Example from "@components/docs/_example.astro"
+
+AdminLTE 4 直接使用 Bootstrap 5 的 Tooltip（工具提示）與 Popover（彈出提示）。兩者的樣式已包含在 adminlte.css 中，因此會自動配合淺色與深色模式。
+
+請注意：Bootstrap 和 AdminLTE 都不會自動初始化這兩種元件。AdminLTE 4 的 adminlte.js 也沒有包含 Tooltip 或 Popover 程式碼。每個使用它們的頁面，都必須自行載入 Bootstrap JavaScript 並執行初始化。本頁整理必要資源、HTML 寫法、設定選項、色彩、動態內容、無障礙注意事項，以及從 AdminLTE 3 升級時的差異。
+
+##### 必要資源
+
+Tooltip 和 Popover 都使用 Popper 計算位置。你可以載入已包含 Popper 的 bootstrap.bundle.min.js；也可以先載入 @popperjs/core，再載入 bootstrap.min.js。以下是第二種方式：
+
+~~~html
+<script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.11.8/dist/umd/popper.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/js/bootstrap.min.js"></script>
+<script src="../../dist/js/adminlte.js"></script>
+~~~
+
+##### 工具提示（Tooltip）
+
+在可取得鍵盤焦點的元素上加入 data-bs-toggle="tooltip"，並用 data-bs-title 設定提示文字。接著，為每個元素建立一個 bootstrap.Tooltip：
+
+export const tooltips = `
+<div class="d-flex flex-wrap gap-2 align-items-center">
+  <button type="button" class="btn btn-primary" data-bs-toggle="tooltip" data-bs-title="顯示在上方（預設位置）">上方</button>
+  <button type="button" class="btn btn-secondary" data-bs-toggle="tooltip" data-bs-placement="bottom" data-bs-title="顯示在下方">下方</button>
+  <a href="#" data-bs-toggle="tooltip" data-bs-title="連結也可以使用工具提示">文字連結</a>
+  <button type="button" class="btn btn-outline-secondary" data-bs-toggle="tooltip" data-bs-html="true" data-bs-title="<em>工具提示</em>也可以包含<u>HTML</u>">HTML</button>
+  <span class="d-inline-block" tabindex="0" data-bs-toggle="tooltip" data-bs-title="停用的按鈕無法顯示工具提示，因此由外層元素負責">
+    <button type="button" class="btn btn-danger" disabled>已停用</button>
+  </span>
+</div>
+<script>
+  document
+    .querySelectorAll('[data-bs-toggle="tooltip"]')
+    .forEach((el) => new bootstrap.Tooltip(el))
+</script>
+`
+
+<Example title="工具提示" code={tooltips} js bodyClass="px-3 py-5" />
+
+將滑鼠移到按鈕上，或使用 Tab 鍵移動到按鈕。鍵盤焦點也會開啟工具提示。
+
+##### 彈出提示（Popover）
+
+Popover 類似 Tooltip，但多了標題和內容，而且通常透過點擊開啟。使用 data-bs-title 設定標題，使用 data-bs-content 設定內文：
+
+export const popovers = `
+<div class="d-flex flex-wrap gap-2 align-items-center">
+  <button type="button" class="btn btn-primary" data-bs-toggle="popover" data-bs-placement="bottom"
+    data-bs-title="帳單地址" data-bs-content="這個地址會顯示在每一張帳單上。">點我查看</button>
+  <a tabindex="0" role="button" class="btn btn-success" data-bs-toggle="popover" data-bs-placement="right"
+    data-bs-title="可自動關閉" data-bs-trigger="focus" data-bs-content="點擊其他位置即可關閉。">點擊其他位置關閉</a>
+  <button type="button" class="btn btn-info" data-bs-toggle="popover" data-bs-placement="bottom"
+    data-bs-trigger="hover focus" data-bs-content="沒有標題時，只會顯示內文。">滑過或聚焦</button>
+</div>
+<script>
+  document
+    .querySelectorAll('[data-bs-toggle="popover"]')
+    .forEach((el) => new bootstrap.Popover(el))
+</script>
+`
+
+<Example title="彈出提示" code={popovers} js bodyClass="px-3 pt-4 pb-5" minHeight={170} />
+
+data-bs-trigger="focus" 會在使用者點擊其他地方時關閉 Popover。觸發元素必須能取得焦點。macOS 上的 Safari 和 Firefox 不會在點擊時自動讓 button 取得焦點，因此範例使用帶有 tabindex="0" 的 a 元素。
+
+##### 設定選項
+
+你可以用 data-bs-* 屬性設定選項（HTML 屬性使用 kebab-case，例如 data-bs-custom-class），也可以在初始化時傳入第二個參數：
+
+~~~js
+new bootstrap.Tooltip(el, { placement: "bottom" })
+~~~
+
+以下是 AdminLTE 4 所使用的 Bootstrap 5.3 主要選項：
+
+| 選項 | 預設值 | 說明 |
+|---|---|---|
+| title | '' | Tooltip 的文字，或 Popover 的標題。讀取 data-bs-title；也支援 title，Bootstrap 會將它移到 data-bs-original-title，避免瀏覽器再顯示原生提示。 |
+| content | '' | 僅供 Popover 使用，設定內文。 |
+| placement | 'top'（Tooltip）、'right'（Popover） | 可選 top、bottom、left、right 或 auto。空間不足時 Popper 會自動調整方向。 |
+| trigger | 'hover focus'（Tooltip）、'click'（Popover） | 以空格分隔，可用 click、hover、focus；也可單獨使用 manual。 |
+| html | false | 是否將 title 和 content 當成 HTML 顯示。除非關閉 sanitize，否則內容會先清理。 |
+| container | false | 指定彈出內容要加入的元素或選擇器。若父層有 overflow: hidden，通常可設為 body。 |
+| customClass | '' | 為這個彈出視窗加入額外 CSS 類別。 |
+| delay | 0 | 顯示或隱藏前等待的毫秒數，也可傳入 { show, hide }。 |
+| animation | true | 是否使用淡入淡出動畫。 |
+| offset | [0, 6]（Tooltip）、[0, 8]（Popover） | 與觸發元素的距離，格式為 [skidding, distance]。 |
+| boundary | 'clippingParents' | Popper 用來限制彈出視窗範圍的元素。 |
+| fallbackPlacements | ['top','right','bottom','left'] | 優先位置沒有空間時，依序嘗試的位置。 |
+| selector | false | 將行為委派給符合條件的子元素，也包含之後才加入的元素。 |
+| allowList、sanitize、sanitizeFn | — | 當 html 為 true 時，控制允許的 HTML 內容及清理方式。 |
+| template、popperConfig | — | 自訂彈出視窗的 HTML 結構，或傳入 Popper 設定。 |
+
+Tooltip 和 Popover 都支援 show()、hide()、toggle()、enable()、disable()、toggleEnabled()、update()、dispose() 方法，以及 getInstance(el) 和 getOrCreateInstance(el) 靜態方法。
+
+兩者也會觸發 show.bs.*、shown.bs.*、hide.bs.*、hidden.bs.* 和 inserted.bs.* 事件。實際事件名稱中的 * 會替換成 tooltip 或 popover。
+
+##### 色彩與自訂屬性
+
+兩種元件都使用 CSS 自訂屬性控制外觀。你可以透過 customClass 指定類別，再覆寫對應屬性：
+
+| 元件 | 可調整的 CSS 自訂屬性 |
+|---|---|
+| Tooltip | --bs-tooltip-bg、--bs-tooltip-color、--bs-tooltip-max-width、--bs-tooltip-padding-x、--bs-tooltip-padding-y、--bs-tooltip-font-size、--bs-tooltip-border-radius、--bs-tooltip-opacity |
+| Popover | --bs-popover-bg、--bs-popover-border-color、--bs-popover-border-width、--bs-popover-border-radius、--bs-popover-max-width、--bs-popover-header-bg、--bs-popover-header-color、--bs-popover-body-color、--bs-popover-box-shadow |
+
+預設 Tooltip 會使用與頁面相反的明暗配色：背景使用 --bs-emphasis-color，文字使用 --bs-body-bg。Popover 則使用頁面主體背景和半透明邊框。一般不需要另外撰寫深色模式覆寫。
+
+export const coloured = `
+<style>
+  .tooltip-primary {
+    --bs-tooltip-bg: var(--bs-primary);
+    --bs-tooltip-color: #fff;
+  }
+  .popover-danger {
+    --bs-popover-border-color: var(--bs-danger);
+    --bs-popover-header-bg: var(--bs-danger);
+    --bs-popover-header-color: #fff;
+  }
+</style>
+<div class="d-flex flex-wrap gap-2 align-items-center">
+  <button type="button" class="btn btn-primary" data-bs-toggle="tooltip" data-bs-custom-class="tooltip-primary" data-bs-title="主要色工具提示">主要色工具提示</button>
+  <button type="button" class="btn btn-danger" data-bs-toggle="popover" data-bs-placement="bottom" data-bs-custom-class="popover-danger"
+    data-bs-title="刪除專案" data-bs-content="這項操作無法復原。">危險操作提示</button>
+</div>
+<script>
+  document.querySelectorAll('[data-bs-toggle="tooltip"]').forEach((el) => new bootstrap.Tooltip(el))
+  document.querySelectorAll('[data-bs-toggle="popover"]').forEach((el) => new bootstrap.Popover(el))
+</script>
+`
+
+<Example title="自訂色彩的工具提示與彈出提示" code={coloured} js bodyClass="px-3 pt-4 pb-5" minHeight={170} />
+
+##### 卡片、側邊欄與動態內容
+
+- **卡片工具按鈕：** 在 .card-header > .card-tools 中，AdminLTE 會為帶有 data-bs-toggle="tooltip" 的元素設定 position: relative。請將屬性放在 .btn-tool 按鈕上。只有圖示的按鈕仍須提供 aria-label，工具提示不能取代它。
+- **彈出內容被裁切：** 如果父層使用 overflow: hidden 或 overflow: auto（例如側邊欄外框或可捲動表格），彈出內容可能被切掉。可設定 data-bs-container="body"。
+- **稍後才加入的內容：** new bootstrap.Tooltip(el) 只會初始化執行當下已存在的元素。插入新內容後，請再次初始化；或一次使用事件委派：new bootstrap.Tooltip(document.body, { selector: '[data-bs-toggle="tooltip"]' })。
+- **移除元素：** 移除仍開啟工具提示的觸發元素前，請先執行 bootstrap.Tooltip.getInstance(el)?.dispose()，避免提示框留在畫面上。
+
+##### 無障礙設計
+
+- 觸發元素必須能透過鍵盤取得焦點，例如 button、帶 href 的連結，或設定 tabindex="0" 的元素。只有 Tooltip 的 span 或 i，鍵盤使用者無法操作。
+- Bootstrap 會在彈出內容開啟時，為觸發元素加入 aria-describedby。Tooltip 只能補充資訊；完成工作所必需的內容，應直接顯示在頁面或放進 aria-label，因為觸控螢幕不一定有滑鼠懸停行為。
+- 滑鼠離開觸發元素後，Tooltip 會消失，使用者通常無法把游標移到提示框上閱讀較長內容。較長的文字或連結請使用點擊開啟且會停留的 Popover，或直接放在頁面上。
+- 以 click 開啟的 Popover 會持續顯示，直到再次點擊觸發元素。請保持內容簡短；也可以使用 data-bs-trigger="focus"。
+
+##### 從 AdminLTE 3 升級
+
+AdminLTE 3 同樣沒有自行撰寫 Tooltip 或 Popover 程式碼，而是使用 Bootstrap 4。升級時主要差異來自 Bootstrap：
+
+| 項目 | AdminLTE 3（Bootstrap 4） | AdminLTE 4（Bootstrap 5） |
+|---|---|---|
+| 屬性 | data-toggle="tooltip"、data-placement、data-html、data-content、data-trigger | data-bs-toggle="tooltip"、data-bs-placement、data-bs-html、data-bs-content、data-bs-trigger |
+| 文字 | title="…" | data-bs-title="…"（仍支援 title） |
+| 初始化 | $('[data-toggle="tooltip"]').tooltip() | 如上方範例，逐一執行 new bootstrap.Tooltip(el) |
+| 定位套件 | Popper.js 1 | @popperjs/core 2，或 bootstrap.bundle.min.js |
+| HTML 允許清單 | whiteList | allowList |
+| 自訂範本 | .arrow | .tooltip-arrow 和 .popover-arrow |
+| 位置類別 | .bs-tooltip-left、.bs-tooltip-right | .bs-tooltip-start、.bs-tooltip-end |
+| 色彩 | SCSS 變數 | CSS 自訂屬性，並支援依模式調整的預設色彩 |
+
+如果頁面已載入 jQuery，Bootstrap 5 的舊式 $().tooltip() 呼叫仍可能運作；但 AdminLTE 4 不會載入 jQuery。如果舊呼叫是你繼續載入 jQuery 的唯一原因，請改用上方的原生 JavaScript 初始化方式。
