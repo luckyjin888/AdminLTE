@@ -321,6 +321,7 @@ A Traditional Chinese (`zh-TW`) interactive dashboard preview is available in th
 - [授權條款](https://luckyjin888.github.io/AdminLTE/zh-TW/docs/license.html)
 - [由右至左版面](https://luckyjin888.github.io/AdminLTE/zh-TW/docs/rtl.html)
 - [如何貢獻](https://luckyjin888.github.io/AdminLTE/zh-TW/docs/how-to-contribute.html)
+- [其他元件](https://luckyjin888.github.io/AdminLTE/zh-TW/docs/components/miscellaneous.html)
 - [繁體中文化範圍與說明](TRADITIONAL-CHINESE.md)
 - Locale dictionary: `src/html/locales/zh-TW.json`
 
