@@ -1,0 +1,158 @@
+import Example from "@components/docs/_example.astro"
+
+時間軸（Timeline）是一種垂直活動紀錄。左側有一條垂直線，日期標籤會穿插在線上，每一筆活動則由圖示和內容面板組成。
+
+Bootstrap 5 沒有內建時間軸元件，因此 AdminLTE 4 使用純 CSS 提供這個功能。不需要 JavaScript，也會自動配合深色模式。完整寬度的範例可參考[時間軸示範頁](../../UI/timeline.html)。
+
+##### 基本範例
+
+export const basic = `
+<div class="timeline">
+  <div class="time-label"><span class="text-bg-danger">2 月 10 日</span></div>
+  <div>
+    <i class="timeline-icon bi bi-envelope text-bg-primary" aria-hidden="true"></i>
+    <div class="timeline-item">
+      <span class="time"><i class="bi bi-clock-fill" aria-hidden="true"></i> 12:05</span>
+      <h3 class="timeline-header"><a href="#">客服團隊</a> 寄送了一封電子郵件</h3>
+      <div class="timeline-body">你的支援單已分派給專人。我們通常會在一個工作天內回覆。</div>
+      <div class="timeline-footer"><a class="btn btn-primary btn-sm" href="#">閱讀更多</a></div>
+    </div>
+  </div>
+  <div>
+    <i class="timeline-icon bi bi-person-fill text-bg-success" aria-hidden="true"></i>
+    <div class="timeline-item">
+      <span class="time"><i class="bi bi-clock-fill" aria-hidden="true"></i> 5 分鐘前</span>
+      <h3 class="timeline-header border-0"><a href="#">Sarah Young</a> 接受了你的好友邀請</h3>
+    </div>
+  </div>
+  <div><i class="timeline-icon bi bi-clock-fill text-bg-secondary" aria-hidden="true"></i></div>
+</div>
+`
+
+<Example title="時間軸" code={basic} />
+
+##### 結構說明
+
+每筆活動都是直接放在 `.timeline` 裡的 `div`，內含圖示和內容面板。外層活動項目不需要額外類別，時間軸會直接套用樣式。若某個 `div` 只有圖示，就會成為垂直線末端的標記。
+
+| 類別 | 說明 |
+|---|---|
+| `.timeline` | 時間軸容器，使用 `::before` 畫出垂直線。 |
+| `.time-label` | 日期標籤。文字放在 `span`，並使用 `.text-bg-*` 設定顏色。 |
+| `.timeline-icon` | 垂直線上的圓形標記。可放圖示字型或 SVG，並使用 `.text-bg-*` 設定顏色。 |
+| `.timeline-item` | 活動內容面板，預設帶有卡片陰影。 |
+| `.time` | 時間文字，會靠面板右側排列。 |
+| `.timeline-header` | 面板標題，底部有分隔線。若沒有正文，可加上 `.border-0`。 |
+| `.timeline-body` | 活動內容，可省略。 |
+| `.timeline-footer` | 面板操作按鈕，可省略。 |
+| `.timeline-inverse` | 加在 `.timeline` 上的樣式，改用平面邊框，不使用陰影。 |
+
+##### 平面樣式
+
+如果時間軸放在卡片裡，兩層陰影可能看起來太重。此時可加入 `.timeline-inverse`，讓活動面板改成平面邊框。個人資料頁的活動分頁也使用這種樣式。
+
+export const inverse = `
+<div class="timeline timeline-inverse">
+  <div class="time-label"><span class="text-bg-success">1 月 3 日</span></div>
+  <div>
+    <i class="timeline-icon bi bi-camera-fill text-bg-warning" aria-hidden="true"></i>
+    <div class="timeline-item">
+      <span class="time"><i class="bi bi-clock-fill" aria-hidden="true"></i> 2 天前</span>
+      <h3 class="timeline-header"><a href="#">Mina Lee</a> 上傳了新照片</h3>
+      <div class="timeline-body d-flex flex-wrap gap-2">
+        <img src="../../assets/img/photo1.png" alt="黃昏時的城市窄巷" width="150" height="100" class="rounded object-fit-cover" />
+        <img src="../../assets/img/photo2.png" alt="有木桌的餐廳" width="150" height="100" class="rounded object-fit-cover" />
+      </div>
+    </div>
+  </div>
+  <div>
+    <i class="timeline-icon bi bi-chat-text-fill text-bg-info" aria-hidden="true"></i>
+    <div class="timeline-item">
+      <span class="time"><i class="bi bi-clock-fill" aria-hidden="true"></i> 3 天前</span>
+      <h3 class="timeline-header"><a href="#">Jay White</a> 留言回覆了你的貼文</h3>
+      <div class="timeline-body">看起來很棒。我們可以星期一發布嗎？</div>
+    </div>
+  </div>
+</div>
+`
+
+<Example title="平面時間軸" code={inverse} />
+
+##### 從資料建立時間軸
+
+時間軸通常由活動紀錄產生。先依日期分組，日期改變時輸出一個 `.time-label`，每筆活動則輸出一個事件區塊。
+
+~~~js
+const events = [
+  { day: "2 月 10 日", time: "12:05", icon: "bi-envelope", color: "primary", title: "客服團隊寄送了一封電子郵件" },
+  { day: "2 月 10 日", time: "09:40", icon: "bi-person-fill", color: "success", title: "Sarah Young 接受了好友邀請" }
+]
+
+let html = '<div class="timeline">'
+let lastDay = null
+for (const event of events) {
+  if (event.day !== lastDay) {
+    html += '<div class="time-label"><span class="text-bg-secondary">' + event.day + '</span></div>'
+    lastDay = event.day
+  }
+  html += '<div><i class="timeline-icon bi ' + event.icon + ' text-bg-' + event.color + '" aria-hidden="true"></i>' +
+    '<div class="timeline-item"><span class="time">' + event.time + '</span>' +
+    '<h3 class="timeline-header border-0">' + event.title + '</h3></div></div>'
+}
+html += "</div>"
+~~~
+
+如果內容來自使用者輸入，插入 HTML 前一定要先跳脫特殊字元，避免惡意程式碼被執行。
+
+##### 無障礙設計
+
+- 裝飾用圖示加上 `aria-hidden="true"`，讓標題文字負責表達內容。
+- `.timeline-header` 中的 `h3` 是真正的標題。請依頁面標題層級選擇適合的標題標籤；若不希望活動出現在標題清單中，可改用 `p`。
+- 活動很多時，可在 `.timeline` 加上 `role="list"`，每個活動加上 `role="listitem"`，讓螢幕閱讀器知道項目數量。
+- 時間建議使用帶有 `datetime` 屬性的 `time` 元素。
+
+##### 不使用 AdminLTE 時
+
+以下是精簡版 CSS，可用在任何 Bootstrap 5.3 頁面。它使用 Bootstrap 的 CSS 變數，因此會跟隨深色模式。
+
+~~~css
+.timeline { position: relative; margin: 0 0 2.8rem; }
+.timeline::before {
+  position: absolute; top: 0; bottom: 0; left: 31px; width: 4px;
+  content: ""; background-color: var(--bs-border-color); border-radius: var(--bs-border-radius);
+}
+.timeline > div { position: relative; margin-right: 10px; margin-bottom: 15px; }
+.timeline > div::after { display: table; clear: both; content: ""; }
+.timeline > div > .timeline-item {
+  position: relative; margin-left: 60px; margin-right: 15px;
+  color: var(--bs-body-color); background-color: var(--bs-body-bg);
+  border-radius: var(--bs-border-radius); box-shadow: var(--bs-box-shadow-sm);
+}
+.timeline > div > .timeline-item > .time { float: right; padding: 10px; font-size: 12px; color: var(--bs-secondary-color); }
+.timeline > div > .timeline-item > .timeline-header {
+  margin: 0; padding: 10px; font-size: 16px; line-height: 1.1;
+  color: var(--bs-secondary-color); border-bottom: 1px solid var(--bs-border-color);
+}
+.timeline > div > .timeline-item > .timeline-header > a { font-weight: 600; text-decoration: none; }
+.timeline > div > .timeline-item > .timeline-body,
+.timeline > div > .timeline-item > .timeline-footer { padding: 10px; }
+.timeline > div > .timeline-icon {
+  position: absolute; top: 0; left: 18px; width: 30px; height: 30px;
+  font-size: 16px; line-height: 30px; text-align: center; border-radius: 50%;
+  background-color: var(--bs-secondary-bg);
+}
+.timeline > .time-label > span { display: inline-block; padding: 5px; font-weight: 600; border-radius: 4px; }
+~~~
+
+##### 從 AdminLTE 3 升級
+
+整體結構相同，但有幾個標記需要調整：
+
+| 項目 | AdminLTE 3 | AdminLTE 4 |
+|---|---|---|
+| 圖示 | 在活動項目中直接使用 Font Awesome 或 Ionicons，例如 `.fas.fa-envelope.bg-blue` | 必須加上 `.timeline-icon`，例如 `.timeline-icon.bi.bi-envelope.text-bg-primary` |
+| 顏色 | `.bg-blue`、`.bg-green`、`.bg-red` 等背景類別 | 使用 `.text-bg-{color}`，並自動設定可讀的文字顏色 |
+| 日期標籤 | `.bg-red` 放在白色標籤上 | 使用 `.text-bg-danger` |
+| 深色模式 | 使用 `.dark-mode` 覆寫 | 使用 `data-bs-theme="dark"` 自動套用 |
+
+在 v4 中，如果圖示沒有 `.timeline-icon`，它會像一般文字一樣顯示，不會位於垂直線上。升級時請特別搜尋這種舊寫法。
