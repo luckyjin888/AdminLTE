@@ -1,0 +1,188 @@
+AdminLTE 4 是從頭重新設計的版本。它採用 Bootstrap 5.3、移除 jQuery、使用以 TypeScript 編寫的原生 JavaScript，並重新整理 CSS 類別結構。如果你要把 AdminLTE 3 專案升級到 4，以下是最需要留意的變更。
+
+##### 整體差異
+
+| 項目 | AdminLTE 3 | AdminLTE 4 |
+|---|---|---|
+| CSS 框架 | Bootstrap 4.6 | **Bootstrap 5.3** |
+| JavaScript | jQuery + 原生 JavaScript | **只有原生 TypeScript** |
+| 深色模式 | 手動加入 .dark-mode 類別 | **data-bs-theme 屬性（Bootstrap 原生功能）** |
+| RTL 由右至左 | 獨立的 rtl.css 建置版本 | **透過 rtlcss 自動產生** |
+| 瀏覽器支援 | 有 IE 11 相容分支 | 僅支援現代主流瀏覽器 |
+| 建置工具 | Gulp | **Rollup + Sass + PostCSS** |
+| 圖示套件 | FontAwesome | **Bootstrap Icons**（文件也介紹 Lucide / Tabler Icons 等替代方案） |
+| 表單元件 | 在 plugins/ 中內建約 25 個 jQuery 外掛 | **不內建外掛**，改為介紹原生 JavaScript 替代方案，見[第三方外掛替代方案](#第三方外掛替代方案) |
+
+如果你的專案仍依賴 jQuery 或 IE 11，建議繼續使用 AdminLTE 3。這些相容需求在 v4 中已不再支援。
+
+##### CSS 類別名稱變更
+
+| AdminLTE 3 | AdminLTE 4 |
+|---|---|
+| .wrapper | .app-wrapper |
+| .main-header | .app-header |
+| .main-sidebar | .app-sidebar |
+| .content-wrapper | .app-main |
+| .main-footer | .app-footer |
+| .content-header | .app-content-header |
+| .content | .app-content |
+| .brand-link（位於 .main-sidebar 內） | .sidebar-brand > .brand-link |
+| data-widget="pushmenu" | data-lte-toggle="sidebar" |
+| data-widget="treeview" | data-lte-toggle="treeview"（放在父層選單上） |
+| data-widget="card-widget" | data-lte-toggle="card-collapse"、card-remove、card-maximize |
+| data-widget="fullscreen" | data-lte-toggle="fullscreen" |
+| data-widget="control-sidebar" | （已移除，改用 Bootstrap offcanvas） |
+| data-widget="navbar-search" | （已移除，改用一般搜尋表單並加上 .navbar-search 類別；參閱[主導覽列](components/main-header.html)） |
+| data-widget="sidebar-search" | data-lte-toggle="sidebar-search"（放在 input 上；參閱[側邊欄搜尋](javascript/sidebar-search.html)） |
+| body 上的 .dark-mode | 可放在任何元素上的 data-bs-theme="dark" |
+
+##### Bootstrap 4 升級至 5：工具類別名稱
+
+以下變更來自 Bootstrap 本身，不是 AdminLTE 專屬，但會影響每一個頁面：
+
+| Bootstrap 4 | Bootstrap 5 |
+|---|---|
+| data-toggle | data-bs-toggle |
+| data-target | data-bs-target |
+| data-dismiss | data-bs-dismiss |
+| data-parent | data-bs-parent |
+| data-spy | data-bs-spy |
+| data-ride | data-bs-ride |
+| .ml-*、.mr-* | .ms-*、.me-* |
+| .pl-*、.pr-* | .ps-*、.pe-* |
+| .float-left、.float-right | .float-start、.float-end |
+| .text-left、.text-right | .text-start、.text-end |
+| .border-left、.border-right | .border-start、.border-end |
+| .rounded-left、.rounded-right | .rounded-start、.rounded-end |
+| .font-weight-* | .fw-* |
+| .font-italic | .fst-italic |
+| .text-monospace | .font-monospace |
+
+大部分項目可以用正規表示式搜尋並取代，幾分鐘就能處理。工具 [bootstrap-5-migration](https://github.com/dbtek/bootstrap-5-migration) 也能自動完成大部分工作。
+
+##### 移除 jQuery
+
+如果你的應用程式透過 jQuery 呼叫 AdminLTE 3 外掛（例如 $('.sidebar').PushMenu()），這些呼叫在 v4 已無法使用。可以改用以下方式：
+
+**AdminLTE 3：**
+
+~~~js
+$('.sidebar-toggle').on('click', function () {
+  $('body').toggleClass('sidebar-collapse')
+})
+~~~
+
+**AdminLTE 4：** 資料 API 會自動處理，不需要自行綁定事件。
+
+~~~html
+<a href="#" data-lte-toggle="sidebar">...</a>
+~~~
+
+如果需要透過程式控制，可以直接匯入外掛類別：
+
+~~~js
+import { PushMenu } from "admin-lte"
+
+new PushMenu(document.querySelector(".sidebar-toggle")).toggle()
+~~~
+
+八個 JavaScript 外掛（Layout、CardWidget、Treeview、DirectChat、FullScreen、PushMenu、ColorMode、SidebarSearch），以及 initAccessibility，都可以從 admin-lte 匯入。
+
+##### 第三方外掛替代方案
+
+AdminLTE 3 在 plugins/ 資料夾內附帶許多 jQuery 元件。AdminLTE 4 不再內建這些外掛，維持精簡的框架核心，改為介紹品質良好、可直接使用的原生 JavaScript 替代方案。以下替代方案皆採 MIT 授權、持續維護，而且不需要 jQuery：
+
+| AdminLTE 3 外掛（jQuery） | AdminLTE 4 替代方案 | 說明 |
+|---|---|---|
+| [Select2](https://select2.org/) | **[Tom Select](https://tom-select.js.org/)** | 搜尋、多選、標籤、遠端資料、虛擬捲動。參閱[API 對照](../forms/advanced.html#select2)及[Select2 相容主題](integrations.html#coming-from-select2)。 |
+| [Bootstrap4 Duallistbox](https://www.virtuosoft.eu/code/bootstrap-duallistbox/) | **[Tom Select](https://tom-select.js.org/)** | 使用 Tom Select 的 multiple 模式即可完成相同工作，介面也更精簡。 |
+| [DataTables](https://datatables.net/) | **[Tabulator](https://tabulator.info/)** | 排序、篩選、分頁、行內編輯及匯出；tables/data.html 示範有使用。 |
+| [bootstrap-datepicker](https://github.com/uxsolutions/bootstrap-datepicker) | **[Flatpickr](https://flatpickr.js.org/)** | 一個套件即可取代 v3 的四種日期／時間外掛。 |
+| [daterangepicker](https://www.daterangepicker.com/) | **[Flatpickr](https://flatpickr.js.org/)**（mode: "range"） | |
+| [Bootstrap Timepicker](https://github.com/jdewit/bootstrap-timepicker) | **[Flatpickr](https://flatpickr.js.org/)**（noCalendar: true） | |
+| [tempusdominus](https://getdatepicker.com/) | **[Flatpickr](https://flatpickr.js.org/)** | |
+| [Summernote](https://summernote.org/) | **[Quill](https://quilljs.com/)** | forms/editors.html 示範 Snow 與 Bubble 主題。 |
+| [bootstrap4-wysihtml5](https://github.com/bootstrap-wysiwyg/bootstrap3-wysihtml5-bower) | **[Quill](https://quilljs.com/)** | |
+| [SimpleMDE](https://simplemde.com/) | **[EasyMDE](https://github.com/Ionaru/easy-markdown-editor)** | EasyMDE 是仍在維護的 SimpleMDE 分支，API 相同。 |
+| [bootstrap-slider](https://github.com/seiyria/bootstrap-slider) | **[noUiSlider](https://refreshless.com/nouislider/)** | |
+| [iCheck / icheck-bootstrap](https://github.com/bantikyan/icheck-bootstrap) | **原生 .form-check** | Bootstrap 5.3 自帶核取方塊和開關，不需要外掛。 |
+| [bootstrap-colorpicker](https://itsjavi.com/bootstrap-colorpicker/) | **[Pickr](https://github.com/Simonwep/pickr)** | 也可使用原生 input type="color"。 |
+| [jQuery InputMask](https://github.com/RobinHerbots/Inputmask) | **[IMask](https://imask.js.org/)** | |
+| [jQuery Knob](https://github.com/aterrien/jQuery-Knob) | **[Chart.js 4](https://www.chartjs.org/)** 環圈圖 | 使用 circumference、cutout 和中央標籤製作環圈圖；參閱 charts/chartjs.html 的放射狀長條圖。 |
+| [jQuery Mapael](https://www.vincentbroute.fr/mapael/) | **[jsVectorMap](https://github.com/themustafaomar/jsvectormap)** | |
+| [jQuery UI sortable](https://jqueryui.com/sortable/) | **[SortableJS](https://sortablejs.github.io/Sortable/)** | 看板示範使用此套件。 |
+| [fullCalendar](https://fullcalendar.io/)（jQuery 版本） | **[FullCalendar 7](https://fullcalendar.io/)** | 同一個專案；v5 起已移除 jQuery。用於 pages/calendar.html。 |
+| [Chart.js 2](https://www.chartjs.org/) | **[Chart.js 4](https://www.chartjs.org/)** | Chart.js 本來就不依賴 jQuery，這裡主要是升級大版本。 |
+| [dropzone](https://www.dropzone.dev/) | **[Dropzone 6](https://www.dropzone.dev/)** 或 **[FilePond](https://pqina.nl/filepond/)** | v6 已改寫為原生 JavaScript。 |
+| [Ekko Lightbox](https://github.com/ashleydw/lightbox) | **[GLightbox](https://biati-digital.github.io/glightbox/)** | |
+| [jQuery Overlay Scrollbars](https://kingsora.github.io/OverlayScrollbars/) | **原生 scrollbar-* CSS** | AdminLTE 4 直接用 CSS 設定側邊欄捲軸。 |
+| [toastr](https://github.com/CodeSeven/toastr) / [SweetAlert2](https://sweetalert2.github.io/) | **Bootstrap [toasts](https://getbootstrap.com/docs/5.3/components/toasts/)** / **[SweetAlert2](https://sweetalert2.github.io/)** | SweetAlert2 從 v7 起就不需要 jQuery。 |
+| [jsGrid](https://js-grid.com/) | **[Tabulator](https://tabulator.info/)** | |
+
+每個替代方案的安裝範例和 JavaScript 接線方式，都整理在[推薦整合套件](integrations.html)頁面。
+
+##### 深色模式
+
+AdminLTE 3 透過切換 body 上的 .dark-mode 類別來啟用深色模式。AdminLTE 4 改用 Bootstrap 5.3 原生的 data-bs-theme="dark" 屬性，可以放在任何層級，例如 html、body 或單一元件。
+
+~~~html
+<!-- AdminLTE 3 -->
+<body class="dark-mode">
+
+<!-- AdminLTE 4 -->
+<html data-bs-theme="dark">
+~~~
+
+內建的[色彩模式](color-mode.html)元件會讀取及寫入這個屬性，並將使用者選擇儲存在 localStorage。切換方式請參閱[色彩模式文件](color-mode.html)。
+
+##### 延伸色彩改為選用樣式表
+
+AdminLTE 3 在主要 CSS 中內建許多獨立色彩類別，例如 .bg-navy、.bg-purple、.bg-fuchsia、.bg-gradient-*，以及側邊欄和導覽列主題。v4 的核心樣式表只保留 Bootstrap 主題色；延伸色盤改為選用檔案 dist/css/adminlte-colors.css。這個檔案重新設計了 14 種色彩，每一種搭配白色文字的對比度都至少為 4.5:1，並提供相同的類別系列，例如 .bg-*、.text-bg-*、.bg-gradient-*、.card-*、.callout-* 等。
+
+~~~html
+<!-- AdminLTE 3 -->
+<div class="card bg-navy">...</div>
+<aside class="main-sidebar sidebar-dark-primary">...</aside>
+
+<!-- AdminLTE 4：在 adminlte.css 後載入 css/adminlte-colors.css -->
+<div class="card text-bg-navy">...</div>
+<aside class="app-sidebar text-bg-navy shadow" data-bs-theme="dark">...</aside>
+~~~
+
+lightblue 改名為 sky，maroon 改名為 pink。如果你的標記仍使用舊名稱，可以透過 $lte-palette-aliases 還原。其他色盤、主題及自訂品牌色彩的設定，請參閱[色彩](colors.html)文件。若要調整 Bootstrap 本身的色彩，請在 :root 覆寫 --bs-primary 等變數，詳見[自訂設定](customization.html)。
+
+##### 圖示
+
+AdminLTE 3 示範使用 FontAwesome 6 Free。AdminLTE 4 統一使用 [Bootstrap Icons](https://icons.getbootstrap.com/)，它們是 SVG 圖示、體積較小、採 MIT 授權，也能與 Bootstrap 生態系整合。
+
+~~~html
+<!-- AdminLTE 3 -->
+<i class="fas fa-home"></i>
+
+<!-- AdminLTE 4 -->
+<i class="bi bi-house"></i>
+~~~
+
+如果你想繼續使用 FontAwesome，或改用 Lucide、Tabler Icons、Material Symbols 等圖示套件，也完全沒問題。AdminLTE 4 不會強制你使用 Bootstrap Icons；只要載入喜歡的圖示字型，並替換 i 的類別即可。比較資訊請參閱[推薦整合套件](integrations.html#icon-libraries)。
+
+##### 尚未移植的頁面
+
+v3 示範中有些頁面尚未在 v4 重製。哪些頁面已提供，請查看 v4 發行說明。如果你依賴某個尚未移植的 v3 頁面，請到 [GitHub 提交問題](https://github.com/ColorlibHQ/AdminLTE/issues)。我們非常歡迎社群協助補上缺少的頁面。
+
+##### 建議升級順序
+
+如果你要升級既有的 AdminLTE 3 專案，建議依照以下順序進行：
+
+1. **先建立分支。** 這不是小幅修改；在 v4 穩定前，請讓 master 保持在 v3。
+2. **更新 CSS 類別名稱。** 先使用上方對照表搜尋並取代。大部分版面在完成下一步前可能會看起來不正常。
+3. **全面更新 data-toggle 至 data-bs-toggle** 等 Bootstrap 屬性。
+4. **替換 .dark-mode 切換程式碼**，改為寫入 data-bs-theme 屬性。
+5. **檢查 jQuery 呼叫。** 移除它們並改用資料 API，或直接匯入外掛類別。
+6. **替換第三方外掛。** 依照上方替代方案表格，一次替換一個元件。這是最花時間的步驟，但每次替換都能獨立測試。
+7. **測試響應式斷點。** Bootstrap 5 新增了 xxl，如果你使用依斷點變化的工具類別，請重新檢查尺寸設定。
+8. **重新測試列印畫面。** 和 v3 一樣，列印時預設會隱藏頁首、側邊欄和頁尾，讓內容使用整張紙；文件列印可使用 data-lte-print="plain" 移除列印連結目標和按鈕外框，data-lte-print="app" 則會列印完整版面。如果你有自訂列印 CSS，請確認仍正常運作。
+
+##### 問題與討論
+
+- 升級問題：[GitHub 討論區](https://github.com/ColorlibHQ/AdminLTE/discussions)
+- 發現遺漏或錯誤？請提交標記為 migration 的[問題回報](https://github.com/ColorlibHQ/AdminLTE/issues)。
