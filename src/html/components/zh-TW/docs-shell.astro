@@ -9,6 +9,7 @@ const pathSegments = pathname.split("/").filter((segment) => segment !== "")
 const depth = pathSegments.length > 0 ? pathSegments.length - 1 : 0
 const rootPath = depth === 0 ? "./" : "../".repeat(depth)
 const docsPath = "../".repeat(Math.max(0, depth - 1)) + "docs/"
+const englishHref = page === "miscellaneous" ? rootPath + "docs/components/miscellaneous.html" : rootPath + "docs/" + page + ".html"
 ---
 
 <!doctype html>
@@ -39,7 +40,7 @@ const docsPath = "../".repeat(Math.max(0, depth - 1)) + "docs/"
                 <i class="bi bi-translate" aria-hidden="true"></i>
               </a>
               <ul class="dropdown-menu dropdown-menu-end">
-                <li><a class="dropdown-item" href={rootPath + "docs/" + page + ".html"} hreflang="en">English</a></li>
+                <li><a class="dropdown-item" href={englishHref} hreflang="en">English</a></li>
                 <li><a class="dropdown-item active" href="#" hreflang="zh-TW" aria-current="true">繁體中文</a></li>
               </ul>
             </li>
