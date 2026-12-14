@@ -24,6 +24,15 @@ jobs:
         run: npm ci
       - name: Build AdminLTE and documentation
         run: npm run build
+      - name: Verify translated routes were generated
+        run: |
+          test -s dist/zh-TW.html
+          for page in introduction getting-started browser-support color-mode; do
+            test -s "dist/zh-TW/docs/$page.html"
+            grep -q '<html lang="zh-TW">' "dist/zh-TW/docs/$page.html"
+          done
+      - name: Run project tests
+        run: npm test
       - name: Upload generated HTML
         uses: actions/upload-artifact@v4
         with:
