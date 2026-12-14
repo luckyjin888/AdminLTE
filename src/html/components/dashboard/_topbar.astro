@@ -11,7 +11,7 @@ const deploymentPath = depth === 0 ? './' : '../'.repeat(depth);
 const { path } = Astro.props
 const htmlPath = path ? convertPathToHtml(path) : ""
 const isDocsPage = pathname.includes("/docs/")
-const translatedDocs = ["/docs/introduction.html", "/docs/getting-started.html", "/docs/browser-support.html", "/docs/color-mode.html"]
+const translatedDocs = ["/docs/introduction.html", "/docs/getting-started.html", "/docs/browser-support.html", "/docs/color-mode.html", "/docs/license.html", "/docs/rtl.html"]
 const currentDocsRoute = translatedDocs.find((route) => pathname.endsWith(route))
 const zhTWHref = currentDocsRoute ? pathname.replace(currentDocsRoute, "/zh-TW" + currentDocsRoute) : htmlPath + "/zh-TW.html"
 const hasZhTWPage = Boolean(currentDocsRoute)
