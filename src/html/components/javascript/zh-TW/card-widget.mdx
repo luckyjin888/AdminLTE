@@ -1,0 +1,116 @@
+# 卡片工具外掛
+
+CardWidget 外掛為卡片元件提供收合、展開、移除及最大化功能。
+
+## 使用方式
+
+此外掛透過 `.card` 元素內按鈕的資料屬性啟用。
+
+### 資料 API
+
+- 加入 `data-lte-toggle="card-collapse"`：切換卡片內容區域的顯示狀態。
+- 加入 `data-lte-toggle="card-remove"`：移除卡片。
+- 加入 `data-lte-toggle="card-maximize"`：將卡片最大化。
+
+```html
+<div class="card">
+  <div class="card-header">
+    <h3 class="card-title">卡片標題</h3>
+    <div class="card-tools">
+      <button type="button" class="btn btn-tool" data-lte-toggle="card-collapse" title="收合">
+        <i data-lte-icon="expand" class="bi bi-plus-lg"></i>
+        <i data-lte-icon="collapse" class="bi bi-dash-lg"></i>
+      </button>
+      <button type="button" class="btn btn-tool" data-lte-toggle="card-maximize" title="最大化">
+        <i class="bi bi-fullscreen"></i>
+      </button>
+      <button type="button" class="btn btn-tool" data-lte-toggle="card-remove" title="移除">
+        <i class="bi bi-x-lg"></i>
+      </button>
+    </div>
+  </div>
+  <div class="card-body">卡片內容</div>
+  <div class="card-footer">卡片頁尾</div>
+</div>
+```
+
+## 事件
+
+外掛會在**卡片元素**（`.card`，不是被點擊的按鈕）上派發下列事件。事件會向上冒泡，因此可以在卡片本身或 `document` 等祖先元素監聽。三個「執行前」事件都可以取消；呼叫 `event.preventDefault()` 即可阻止動作。
+
+| 事件 | 可取消 | 說明 |
+|---|---|---|
+| `collapse.lte.card-widget` | 是 | 卡片內容收合前觸發。 |
+| `collapsed.lte.card-widget` | 否 | 卡片內容收合後觸發。 |
+| `expand.lte.card-widget` | 是 | 卡片內容展開前觸發。 |
+| `expanded.lte.card-widget` | 否 | 卡片內容展開後觸發。 |
+| `remove.lte.card-widget` | 是 | 卡片移除前觸發，可在監聽器中要求使用者確認。 |
+| `removed.lte.card-widget` | 否 | 移除動畫結束、卡片即將從 DOM 分離時觸發。 |
+| `maximized.lte.card-widget` | 否 | 卡片最大化時觸發。 |
+| `minimized.lte.card-widget` | 否 | 卡片從最大化還原時觸發。 |
+
+```js
+// 移除頁面上的任何卡片前，先詢問使用者
+document.addEventListener("remove.lte.card-widget", (event) => {
+  if (!confirm("確定要移除此卡片嗎？")) {
+    event.preventDefault()
+  }
+})
+
+// 卡片移除後清理資源，例如銷毀其中的圖表
+document.addEventListener("removed.lte.card-widget", (event) => {
+  event.target.querySelectorAll("canvas").forEach((canvas) => Chart.getChart(canvas)?.destroy())
+})
+```
+
+## CSS 類別
+
+| 類別 | 說明 |
+|---|---|
+| `collapsed-card` | 卡片收合時套用。 |
+| `maximized-card` | 卡片最大化時套用。 |
+
+## 設定
+
+此外掛不會讀取 `data-*` 設定屬性。若要自訂行為，請透過程式建立實例並傳入設定：
+
+| 選項 | 預設值 | 說明 |
+|---|---:|---|
+| `animationSpeed` | `500` | 滑動動畫時間，單位為毫秒。 |
+| `collapseTrigger` | `[data-lte-toggle="card-collapse"]` | 收合按鈕的 CSS 選擇器。 |
+| `removeTrigger` | `[data-lte-toggle="card-remove"]` | 移除按鈕的 CSS 選擇器。 |
+| `maximizeTrigger` | `[data-lte-toggle="card-maximize"]` | 最大化按鈕的 CSS 選擇器。 |
+
+## 程式化 API
+
+```js
+import { CardWidget } from "admin-lte"
+
+const card = document.querySelector("#chart-card")
+const widget = new CardWidget(card, { animationSpeed: 250 })
+
+widget.maximize()        // 最大化至全螢幕
+widget.collapse()        // 隱藏內容區與頁尾
+widget.expand()          // 從收合狀態還原
+widget.remove()          // 播放移除動畫並從 DOM 移除
+widget.toggle()          // 依目前狀態切換展開／收合
+widget.toggleMaximize()  // 依目前狀態切換最大化／還原
+```
+
+### 方法
+
+| 方法 | 回傳值 | 說明 |
+|---|---|---|
+| `collapse()` | `void` | 收合內容區與頁尾，加入 `collapsed-card`，並觸發 `collapsed.lte.card-widget`。 |
+| `expand()` | `void` | 展開內容區與頁尾，移除 `collapsed-card`，並觸發 `expanded.lte.card-widget`。 |
+| `toggle()` | `void` | 根據 `collapsed-card` 類別呼叫 `collapse()` 或 `expand()`。 |
+| `maximize()` | `void` | 將卡片設為固定全螢幕位置，加入 `maximized-card`，並觸發 `maximized.lte.card-widget`。 |
+| `minimize()` | `void` | 還原卡片原本大小，移除 `maximized-card`，並觸發 `minimized.lte.card-widget`。 |
+| `toggleMaximize()` | `void` | 根據 `maximized-card` 類別呼叫 `maximize()` 或 `minimize()`。 |
+| `remove()` | `void` | 播放卡片離場動畫並從 DOM 移除，過程中觸發 `remove.lte.card-widget`。 |
+
+## 注意事項
+
+- 巢狀卡片也能正確處理：收合父卡片不會影響子卡片。
+- 最大化卡片時，也會在 `<html>` 加上 `maximized-card`，讓全域樣式可以依此調整。
+- 如果卡片在最大化前已經收合，外掛會記住這個狀態，並以 `was-collapsed` 類別標記。
