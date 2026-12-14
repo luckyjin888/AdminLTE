@@ -1,0 +1,142 @@
+左側的側邊導覽列就是本頁的示範。以下說明如何建立自己的側邊欄：
+
+~~~html
+<!-- 側邊欄 -->
+<aside class="app-sidebar bg-body-secondary shadow" data-bs-theme="dark">
+  <!-- 品牌區 -->
+  <div class="sidebar-brand">
+    <a href="./index.html" class="brand-link">
+      <img src="./assets/img/AdminLTELogo.png" alt="AdminLTE 標誌" class="brand-image opacity-75 shadow" />
+      <span class="brand-text fw-light">AdminLTE 4</span>
+    </a>
+  </div>
+  <!-- 側邊欄內容 -->
+  <div class="sidebar-wrapper">
+    <nav class="mt-2" aria-label="主要導覽">
+      <ul class="nav sidebar-menu flex-column" data-lte-toggle="treeview" data-accordion="false">
+        <li class="nav-header">導覽標題</li>
+        <li class="nav-item">
+          <a href="./index.html" class="nav-link">
+            <i class="nav-icon bi bi-circle-fill"></i>
+            <p>第一層</p>
+          </a>
+        </li>
+        <li class="nav-item">
+          <a href="#" class="nav-link">
+            <i class="nav-icon bi bi-circle-fill"></i>
+            <p>樹狀選單 <i class="nav-arrow bi bi-chevron-right"></i></p>
+          </a>
+          <ul class="nav nav-treeview">
+            <li class="nav-item">
+              <a href="./index.html" class="nav-link">
+                <i class="nav-icon bi bi-circle"></i>
+                <p>第二層（徽章）<span class="nav-badge badge text-bg-secondary me-3">6</span></p>
+              </a>
+            </li>
+            <li class="nav-item">
+              <a href="./index.html" class="nav-link">
+                <i class="nav-icon bi bi-circle"></i>
+                <p>第二層</p>
+              </a>
+            </li>
+          </ul>
+        </li>
+        <li class="nav-item">
+          <a href="./index.html" class="nav-link active">
+            <i class="nav-icon bi bi-circle-fill"></i>
+            <p>第一層（目前選取）</p>
+          </a>
+        </li>
+        <li class="nav-item menu-open">
+          <a href="#" class="nav-link active">
+            <i class="nav-icon bi bi-circle-fill"></i>
+            <p>已展開的樹狀選單 <i class="nav-arrow bi bi-chevron-right"></i></p>
+          </a>
+          <ul class="nav nav-treeview">
+            <li class="nav-item">
+              <a href="./index.html" class="nav-link active">
+                <i class="nav-icon bi bi-circle"></i>
+                <p>第二層（目前選取）</p>
+              </a>
+            </li>
+            <li class="nav-item">
+              <a href="./index.html" class="nav-link">
+                <i class="nav-icon bi bi-circle"></i>
+                <p>第二層</p>
+              </a>
+            </li>
+          </ul>
+        </li>
+      </ul>
+    </nav>
+  </div>
+</aside>
+~~~
+
+## 標示目前所在頁面
+
+AdminLTE 的 JavaScript 不會讀取網址，因此不會自動標示目前所在頁面。在示範網站中，每個 .active 和 .menu-open 類別都是建置頁面時寫進 HTML 的，你的應用程式也必須自行處理。
+
+目前所在的連結應加入 .active 和 aria-current="page"。每個上層 .nav-item 則應加入 .menu-open，並在自己的連結上加入 .active，讓使用者能看見完整的展開路徑：
+
+~~~html
+<li class="nav-item menu-open">
+  <a href="#" class="nav-link active">
+    <i class="nav-icon bi bi-bar-chart"></i>
+    <p>報表 <i class="nav-arrow bi bi-chevron-right"></i></p>
+  </a>
+  <ul class="nav nav-treeview">
+    <li class="nav-item">
+      <a href="/reports/revenue" class="nav-link active" aria-current="page">
+        <i class="nav-icon bi bi-circle"></i>
+        <p>營收</p>
+      </a>
+    </li>
+  </ul>
+</li>
+~~~
+
+最好在伺服器端輸出這些類別，因為頁面第一次繪製時就能顯示正確選單。如果是靜態網站，也可以在瀏覽器中判斷目前頁面。請在 AdminLTE 的 DOMContentLoaded 處理程序執行之前執行，例如把程式碼放在側邊欄後面，讓 Treeview 可以直接展開正確的子選單，不需要先播放動畫：
+
+~~~js
+const path = window.location.pathname
+const links = [...document.querySelectorAll(".sidebar-menu a.nav-link[href]:not([href='#'])")]
+// 選擇符合路徑中最長的連結，例如 /orders/pending 優先於 /orders。
+const current = links
+  .filter((link) => path === link.pathname || path.startsWith(link.pathname.replace(/\/$/, "") + "/"))
+  .sort((a, b) => b.pathname.length - a.pathname.length)[0]
+
+if (current) {
+  current.classList.add("active")
+  current.setAttribute("aria-current", "page")
+  let item = current.closest(".nav-treeview")?.closest(".nav-item")
+  while (item) {
+    item.classList.add("menu-open")
+    item.querySelector(":scope > .nav-link")?.classList.add("active")
+    item = item.parentElement.closest(".nav-treeview")?.closest(".nav-item")
+  }
+}
+~~~
+
+側邊欄請使用一般的 nav 和清單標記，如上方範例，不要加上 role="menu"。menu 角色是給應用程式命令選單使用，例如下拉式命令清單。若只是導覽連結清單，使用 menu 角色並不正確，因為它需要 menuitem 子項目，也會讓螢幕閱讀器預期使用方向鍵操作選單。
+
+## 替代 Logo
+
+你可以使用兩張 Logo 圖片取代圖示加文字的方式，只需要修改標記：
+
+~~~html
+<div class="sidebar-brand">
+  <a href="./index.html" class="brand-link logo-switch">
+    <img
+      src="./assets/img/AdminLTELogo.png"
+      alt="AdminLTE 小型標誌"
+      class="brand-image-xl logo-xs opacity-75 shadow"
+    />
+    <img
+      src="./assets/img/AdminLTEFullLogo.png"
+      alt="AdminLTE 完整標誌"
+      class="brand-image-xs logo-xl opacity-75"
+    />
+  </a>
+</div>
+~~~
