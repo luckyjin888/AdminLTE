@@ -1,0 +1,30 @@
+本頁介紹 AdminLTE 在 Bootstrap 之外額外提供的元件，不包含頁首、側邊欄和[卡片](card.html)。除非特別註明，這些元件都只使用 CSS。
+
+[Callout 提示區](callout.html)、[資訊方塊](info-box.html)、[小型資訊方塊](small-box.html)、[時間軸](timeline.html)、[緞帶](ribbons.html)、[進度條](progress.html)、[Toast 通知](toasts.html)和[直接聊天室](direct-chat.html)都有自己的說明頁，並附有可操作的範例。
+
+##### 社群與貼文元件
+
+這些元件用來建立個人資料卡片和動態消息區塊。請參考[社群元件示範](../../widgets/social.html)。為了讓舊版 v3 的標記可以直接沿用，這些元件保留原有 CSS 類別名稱；但新版改用 Grid 和 Flex 排版，不再依賴 float，顏色則使用 Bootstrap 工具類別。
+
+~~~html
+<div class="user-block">
+  <img class="rounded-circle" src="user.jpg" alt="">
+  <span class="username"><a href="#">Jonathan Burke Jr.</a></span>
+  <span class="description">公開分享 · 今天晚上 7:30</span>
+</div>
+~~~
+
+| 類別 | 說明 |
+|---|---|
+| .user-block | 從簡單的 HTML 標記建立頭像、姓名和說明文字。頭像會跨越兩行文字，因此不需要額外的外層容器。也可以加入 .comment 作為第三行。 |
+| .user-block.user-block-sm | 較小的頭像和文字，適合留言串。 |
+| .post | 動態消息中的單筆貼文。每筆貼文之間會有分隔線；最後一筆會移除分隔線和底部間距。 |
+| .description-block | 置中的統計數字與大寫標題，使用 .description-header 和 .description-text。可以在卡片頁尾的多個欄位中重複使用。 |
+| .widget-user | 個人資料卡片，包含橫幅頁首，以及跨越頁首和頁尾交界的頭像。需要 .widget-user-header、.widget-user-image、.widget-user-username 和 .widget-user-desc。 |
+| .widget-user-2 | 較精簡的版本，頭像直接放在頁首內，較長的姓名也能自然換行。 |
+
+對於 .widget-user，頁首高度和頭像尺寸分別由 Sass 變數 $lte-widget-user-header-height 和 $lte-widget-user-image-size 控制。頁尾的上方內距會依照這兩個值計算，因此修改其中一個值時，頭像重疊位置也會保持正確。
+
+##### 圖片尺寸
+
+.img-size-32、.img-size-50 和 .img-size-64 會設定圖片寬度（單位為像素），高度則自動調整。這些類別主要用於下拉選單和清單中的頭像；若使用 Bootstrap 一般尺寸工具，通常需要同時設定寬度和高度兩個類別。
