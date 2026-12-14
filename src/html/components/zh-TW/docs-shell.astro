@@ -9,7 +9,7 @@ const pathSegments = pathname.split("/").filter((segment) => segment !== "")
 const depth = pathSegments.length > 0 ? pathSegments.length - 1 : 0
 const rootPath = depth === 0 ? "./" : "../".repeat(depth)
 const docsPath = "../".repeat(Math.max(0, depth - 1)) + "docs/"
-const componentPages = ["miscellaneous", "info-box", "small-box", "card", "alerts", "callout", "ribbons", "main-sidebar", "progress", "accordion", "toasts", "direct-chat", "main-header", "sidebar-menu"]
+const componentPages = ["miscellaneous", "info-box", "small-box", "card", "alerts", "callout", "ribbons", "main-sidebar", "progress", "accordion", "toasts", "direct-chat", "main-header", "sidebar-menu", "timeline"]
 const englishHref = componentPages.includes(page) ? rootPath + "docs/components/" + page + ".html" : rootPath + "docs/" + page + ".html"
 ---
 
@@ -186,6 +186,12 @@ const englishHref = componentPages.includes(page) ? rootPath + "docs/components/
                 <a href={docsPath + "components/sidebar-menu.html"} class:list={["nav-link", page === "sidebar-menu" && "active"]}>
                   <i class="nav-icon bi bi-list-nested"></i>
                   <p>側邊欄選單</p>
+                </a>
+              </li>
+              <li class="nav-item">
+                <a href={docsPath + "components/timeline.html"} class:list={["nav-link", page === "timeline" && "active"]}>
+                  <i class="nav-icon bi bi-clock-history"></i>
+                  <p>時間軸</p>
                 </a>
               </li>
               <li class="nav-header">其他文件</li>
