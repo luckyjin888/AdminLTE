@@ -219,6 +219,12 @@ const englishHref = componentPages.includes(page) ? rootPath + "docs/components/
                 </a>
               </li>
               <li class="nav-item">
+                <a href={docsPath + "colors.html"} class:list={["nav-link", page === "colors" && "active"]}>
+                  <i class="nav-icon bi bi-palette2"></i>
+                  <p>色彩系統</p>
+                </a>
+              </li>
+              <li class="nav-item">
                 <a href={docsPath + "integrations.html"} class:list={["nav-link", page === "integrations" && "active"]}>
                   <i class="nav-icon bi bi-plug"></i>
                   <p>建議整合套件</p>
