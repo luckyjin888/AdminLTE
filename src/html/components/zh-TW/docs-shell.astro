@@ -59,6 +59,12 @@ const englishHref = componentPages.includes(page) ? rootPath + "docs/components/
             <ul class="nav sidebar-menu flex-column" data-lte-toggle="treeview" data-accordion="false">
               <li class="nav-header">快速開始</li>
               <li class="nav-item">
+                <a href={docsPath + "faq.html"} class:list={["nav-link", page === "faq" && "active"]}>
+                  <i class="nav-icon bi bi-question-circle"></i>
+                  <p>常見問題</p>
+                </a>
+              </li>
+              <li class="nav-item">
                 <a href={docsPath + "introduction.html"} class:list={["nav-link", page === "introduction" && "active"]}>
                   <i class="nav-icon bi bi-download"></i>
                   <p>安裝方式</p>
