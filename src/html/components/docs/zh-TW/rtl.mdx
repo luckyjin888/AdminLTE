@@ -1,0 +1,94 @@
+AdminLTE 除了標準的 LTR（由左至右）樣式表，也提供 RTL（由右至左）樣式表。兩者由相同原始碼透過 [rtlcss](https://rtlcss.com/) 自動產生。阿拉伯文、希伯來文、波斯文、烏爾都文，以及其他由右至左書寫的語言，都可以使用 RTL 樣式表。
+
+##### 預先建置的 RTL 樣式表
+
+每個發行版本都會提供所有 CSS 檔案的 RTL 版本：
+
+~~~text
+dist/css/adminlte.css           ← LTR（預設）
+dist/css/adminlte.rtl.css       ← RTL
+dist/css/adminlte.min.css
+dist/css/adminlte.rtl.min.css
+~~~
+
+選用的樣式表也會產生相同版本。例如 [Select2 相容主題](integrations.html#select2-compatibility-theme)，除了 LTR 版本，也會提供 adminlte-select2.rtl.css 和 .rtl.min.css。
+
+若要讓頁面改用 RTL，請替換樣式表，並在 <html> 元素上設定 dir="rtl"：
+
+~~~html
+<html lang="ar" dir="rtl">
+  <head>
+    <link rel="stylesheet" href="dist/css/adminlte.rtl.min.css" />
+  </head>
+  <body class="layout-fixed sidebar-expand-lg bg-body-tertiary">
+    <!-- ...與 LTR 相同的 HTML 標記 -->
+  </body>
+</html>
+~~~
+
+完成後，側邊欄會移到右側、捲軸方向會調整，內距與外距工具類別也會鏡像翻轉。Bootstrap Icons 大多不代表方向，因此通常不需要翻轉。即時範例請參考[右至左版面](../../layout/layout-rtl.html)。
+
+##### Bootstrap 的 dir="rtl" 屬性
+
+設定 dir="rtl" 也會啟用 Bootstrap 5.3 的邏輯屬性。例如，.ms-* 會變成右側外距，而不是左側外距；.float-start 會向右浮動。RTL 不需要另一套 Bootstrap 類別，同一組工具類別在兩種方向都能使用。
+
+##### 同一頁面混合不同語言方向
+
+如果你的應用程式主要使用 LTR，但其中某一區塊要顯示 RTL 文字（例如英文後台中的阿拉伯文內容），可以只在該元素設定 dir="rtl"：
+
+~~~html
+<body>
+  <!-- LTR app shell -->
+  <main dir="rtl" lang="ar">
+    <!-- 只有這個區塊使用 RTL -->
+  </main>
+</body>
+~~~
+
+Bootstrap 和 AdminLTE 能正確處理巢狀的方向切換，內層元素會依照自己的方向顯示。
+
+##### 自行建置 RTL 樣式表
+
+如果你從原始碼建置 AdminLTE，並且修改過 SCSS，可以重新產生 RTL CSS：
+
+~~~bash
+npm run css-compile     # 建置 LTR
+npm run css-prefix      # 加入 autoprefixer
+npm run css-rtl         # 從 LTR 輸出產生 *.rtl.css
+npm run css-minify
+~~~
+
+完整流程已經整合到 npm run css，大多數情況只要執行這個指令即可。
+
+轉換工作由 [postcss](https://postcss.org/) 搭配 [rtlcss](https://rtlcss.com/) 完成，兩者都已經列在 devDependencies 中。如果某一條 SCSS 規則不希望從 LTR 翻轉到 RTL，可以使用 rtlcss 控制註解：
+
+~~~scss
+.brand-link {
+  /*rtl:ignore*/
+  margin-left: .5rem;   // 在 LTR 和 RTL 中都維持左側外距
+}
+~~~
+
+##### 哪些內容會自動翻轉？
+
+| 方向相關屬性 | RTL 中的行為 |
+|---|---|
+| margin-left / padding-left | 交換成右側 |
+| left、right 定位 | 互相交換 |
+| text-align: left / right | 互相交換 |
+| Bootstrap .ms-*、.me-*、.float-start、.float-end | 透過 Bootstrap 邏輯屬性鏡像翻轉 |
+| transform: translateX() | X 軸方向反轉 |
+| 側邊欄位置 | 移到右側 |
+| 下拉選單展開方向 | 自動翻轉（由 Bootstrap 處理） |
+
+##### 哪些內容不會自動翻轉？
+
+- Bootstrap Icons（SVG 圖示）：大多數圖示沒有方向性；但代表方向的箭頭（例如 bi-arrow-right、bi-chevron-right）需要手動換成對應的 -left 圖示。
+- 內嵌圖片、圖表和第三方元件：它們的內部版面不會因為 dir 改變。請檢查 Chart.js、FullCalendar、Tabulator 等整合是否提供 RTL 選項。示範頁的 Chart.js 預設設定會在 <html dir="rtl"> 時，替圖例和工具提示設定 rtl: true。
+- 數字：即使位於 RTL 區域，數字仍維持 LTR。這是 Unicode 雙向文字演算法的標準行為，不是錯誤。
+
+##### 常見注意事項
+
+- **RTL 壓縮檔的副檔名順序是 .rtl.min.css，不是 .min.rtl.css。** 建置指令會產生前者。
+- **不要在同一頁同時載入 LTR 和 RTL 樣式表。** 請選擇其中一種。如果應用程式需要混合方向，應在相關區塊設定 dir="rtl"，而不是載入另一套樣式表。
+- **翻轉圖示時也要檢查無障礙標籤。** 如果圖示代表方向，也要確認 aria-label 的意思正確。例如「下一頁」仍應該說「下一頁」，只有圖示方向需要翻轉。
