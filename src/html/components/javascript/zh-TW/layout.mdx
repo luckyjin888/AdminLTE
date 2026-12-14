@@ -1,0 +1,57 @@
+# 版面配置外掛
+
+Layout 外掛負責管理版面變更時的 CSS 轉場效果，並在應用程式完成初始載入時發出訊號。
+
+## 自動運作方式
+
+Layout 外掛會自動處理兩件事：
+
+1. **暫停轉場效果**：視窗大小改變時，側邊欄、導覽列與內容區域的 CSS 轉場會暫時停用，避免畫面閃動。這段期間，外掛會在 `<body>` 加上 `hold-transition` 類別。
+2. **標記應用程式已載入**：在 `DOMContentLoaded` 事件發生約 400 毫秒後，外掛會在 `<body>` 加上 `app-loaded` 類別。你可以用它延後動畫，避免頁面剛開啟時出現閃爍。
+
+## CSS 類別
+
+| 類別 | 說明 |
+|---|---|
+| `hold-transition` | 暫時停用版面元素的 CSS 轉場；視窗大小改變時會自動套用。 |
+| `app-loaded` | 初始版面準備完成後加到 `<body>`；可用於控制進場動畫。 |
+
+## CSS 使用範例
+
+```css
+/* 應用程式載入完成前，先隱藏側邊欄轉場效果 */
+body:not(.app-loaded) .app-sidebar {
+  transition: none !important;
+}
+
+/* 載入完成後才啟用動畫 */
+body.app-loaded .app-sidebar {
+  transition: width 0.3s ease;
+}
+```
+
+## 程式化 API
+
+Layout 外掛會在 `DOMContentLoaded` 時自行初始化，不需要手動接線。只有在進階情況下，你才需要使用公開方法，在自行修改 DOM 前暫停轉場效果：
+
+```js
+import { Layout } from "admin-lte"
+
+const layout = new Layout(document.body)
+layout.holdTransition(200) // 暫停轉場效果 200 毫秒
+
+// 執行可能造成突兀動畫的版面變更
+document.body.classList.toggle("sidebar-mini")
+```
+
+### 方法
+
+| 方法 | 回傳值 | 說明 |
+|---|---|---|
+| `holdTransition(time?)` | `void` | 在 `<body>` 加上 `hold-transition`，並於指定毫秒數後移除。預設為 `100` 毫秒。可避免程式化版面變更時出現不自然的轉場。 |
+
+## 注意事項
+
+- `hold-transition` 會在計時結束後自動移除，不需要自行清理。
+- 此外掛沒有資料屬性設定；頁面載入時會以 `body` 元素初始化。
+- 若要判斷初始載入動畫何時完成，可以監看 `<body>` 上的 `app-loaded` 類別，或監聽瀏覽器標準的 `load` 事件。
