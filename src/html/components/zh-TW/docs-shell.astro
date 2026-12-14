@@ -8,6 +8,7 @@ const pathname = Astro.url.pathname
 const pathSegments = pathname.split("/").filter((segment) => segment !== "")
 const depth = pathSegments.length > 0 ? pathSegments.length - 1 : 0
 const rootPath = depth === 0 ? "./" : "../".repeat(depth)
+const docsPath = "../".repeat(Math.max(0, depth - 1)) + "docs/"
 ---
 
 <!doctype html>
@@ -56,45 +57,51 @@ const rootPath = depth === 0 ? "./" : "../".repeat(depth)
             <ul class="nav sidebar-menu flex-column" data-lte-toggle="treeview" data-accordion="false">
               <li class="nav-header">快速開始</li>
               <li class="nav-item">
-                <a href="introduction.html" class:list={["nav-link", page === "introduction" && "active"]}>
+                <a href={docsPath + "introduction.html"} class:list={["nav-link", page === "introduction" && "active"]}>
                   <i class="nav-icon bi bi-download"></i>
                   <p>安裝方式</p>
                 </a>
               </li>
               <li class="nav-item">
-                <a href="getting-started.html" class:list={["nav-link", page === "getting-started" && "active"]}>
+                <a href={docsPath + "getting-started.html"} class:list={["nav-link", page === "getting-started" && "active"]}>
                   <i class="nav-icon bi bi-rocket-takeoff"></i>
                   <p>開始使用</p>
                 </a>
               </li>
               <li class="nav-item">
-                <a href="browser-support.html" class:list={["nav-link", page === "browser-support" && "active"]}>
+                <a href={docsPath + "browser-support.html"} class:list={["nav-link", page === "browser-support" && "active"]}>
                   <i class="nav-icon bi bi-browser-chrome"></i>
                   <p>瀏覽器支援</p>
                 </a>
               </li>
               <li class="nav-item">
-                <a href="color-mode.html" class:list={["nav-link", page === "color-mode" && "active"]}>
+                <a href={docsPath + "color-mode.html"} class:list={["nav-link", page === "color-mode" && "active"]}>
                   <i class="nav-icon bi bi-circle-half"></i>
                   <p>色彩模式</p>
                 </a>
               </li>
               <li class="nav-item">
-                <a href="license.html" class:list={["nav-link", page === "license" && "active"]}>
+                <a href={docsPath + "license.html"} class:list={["nav-link", page === "license" && "active"]}>
                   <i class="nav-icon bi bi-file-earmark-text"></i>
                   <p>授權條款</p>
                 </a>
               </li>
               <li class="nav-item">
-                <a href="rtl.html" class:list={["nav-link", page === "rtl" && "active"]}>
+                <a href={docsPath + "rtl.html"} class:list={["nav-link", page === "rtl" && "active"]}>
                   <i class="nav-icon bi bi-text-paragraph"></i>
                   <p>由右至左版面</p>
                 </a>
               </li>
               <li class="nav-item">
-                <a href="how-to-contribute.html" class:list={["nav-link", page === "how-to-contribute" && "active"]}>
+                <a href={docsPath + "how-to-contribute.html"} class:list={["nav-link", page === "how-to-contribute" && "active"]}>
                   <i class="nav-icon bi bi-git"></i>
                   <p>如何貢獻</p>
+                </a>
+              </li>
+              <li class="nav-item">
+                <a href={docsPath + "components/miscellaneous.html"} class:list={["nav-link", page === "miscellaneous" && "active"]}>
+                  <i class="nav-icon bi bi-grid-3x3-gap"></i>
+                  <p>其他元件</p>
                 </a>
               </li>
               <li class="nav-header">其他文件</li>
