@@ -1,0 +1,113 @@
+## AdminLTE 是什麼？
+
+AdminLTE 是免費、採用 MIT 授權的後台儀表板範本，使用 **Bootstrap 5.3.9** 與原生 TypeScript 製作，不需要 jQuery。它提供響應式版面、側邊導覽、淺色／深色／自動色彩模式、RTL 由右至左版面，以及持續增加的示範頁面，例如行事曆、看板、聊天室、檔案管理、發票、個人資料和設定等。
+
+AdminLTE 是一套「範本」，不是元件函式庫。你可以把 HTML 標記放進自己的專案或框架範本，再依需求調整。Bootstrap 5 負責提供元件，AdminLTE 則提供整個應用程式的外框與版面。
+
+如果你第一次使用 AdminLTE，建議先閱讀[開始使用](getting-started.html)，約十分鐘就能建立一個可運作的儀表板。
+
+## 安裝方式
+
+請依照實際使用情境選擇：
+
+| 方式 | 適合用途 | 設定時間 |
+|---|---|---|
+| **CDN** | 快速原型、展示、簡單網站 | 1 分鐘 |
+| **npm + 打包工具** | 正式產品、框架專案（Laravel、Symfony、Rails） | 5 分鐘 |
+| **從原始碼建置** | 需要自訂 SCSS 變數、側邊欄寬度或斷點 | 10 分鐘 |
+| **Composer** | 偏好使用 Packagist 而非 npm 的 PHP 專案 | 2 分鐘 |
+
+### CDN — 最快速的方式
+
+把以下 CSS 標籤放進 `<head>`，並把 JavaScript 標籤放在 `</body>` 前面。不需要安裝，也不需要建置：
+
+```html
+<!-- 放在 <head> 中 -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.2/font/bootstrap-icons.min.css" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/overlayscrollbars@2.17.1/styles/overlayscrollbars.min.css" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/admin-lte@4.10.5/dist/css/adminlte.min.css" />
+
+<!-- 放在 </body> 前 -->
+<script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.11.8/dist/umd/popper.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/js/bootstrap.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/overlayscrollbars@2.17.1/browser/overlayscrollbars.browser.es6.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/admin-lte@4.10.5/dist/js/adminlte.min.js"></script>
+```
+
+接著，把任何一個[示範頁面](https://github.com/ColorlibHQ/AdminLTE/tree/master/dist)的 HTML 複製到自己的檔案。最基本的版面請參考[開始使用](getting-started.html)。
+
+### npm + 打包工具
+
+需要 Node.js 20 以上版本，以及 Vite、Webpack、Rollup 或 esbuild 等打包工具。
+
+```bash
+npm install admin-lte@4.10.5
+```
+
+接著在應用程式的進入點匯入 CSS 和 JavaScript：
+
+```js
+// CSS
+import "admin-lte/dist/css/adminlte.min.css"
+import "bootstrap-icons/font/bootstrap-icons.css"
+import "overlayscrollbars/styles/overlayscrollbars.css"
+
+// JS
+import "bootstrap"
+import "admin-lte"
+```
+
+Yarn 和 pnpm 也可以使用，只要把安裝指令換成 `yarn add` 或 `pnpm add`。
+
+npm 套件包含編譯完成的 CSS、JavaScript（`dist/css`、`dist/js`）、圖片（`dist/assets`），以及 Sass 和 TypeScript 原始碼，但不包含示範 HTML 頁面。若要使用儀表板、登入或發票頁面，請從[官方儲存庫的 dist 資料夾](https://github.com/ColorlibHQ/AdminLTE/tree/master/dist)或[GitHub Releases](https://github.com/ColorlibHQ/AdminLTE/releases)下載。
+
+### 從原始碼建置
+
+如果要自訂 SCSS 變數，例如側邊欄寬度、斷點或品牌色彩，可以複製專案並在本機建置：
+
+```bash
+git clone https://github.com/ColorlibHQ/AdminLTE.git
+cd AdminLTE
+npm install
+npm run dev          # 啟動開發伺服器，支援即時重新載入
+npm run production   # 執行正式建置（清理、Lint、編譯）
+```
+
+編譯後的檔案會放在 `dist/`。修改 `src/scss/_variables.scss` 或 `src/scss/_bootstrap-overrides.scss` 後，再次執行建置即可。哪些變數最重要，請參考[自訂與主題](customization.html)。
+
+### Composer
+
+PHP 專案可以使用：
+
+```bash
+composer require "almasaeed2010/adminlte:^4"
+```
+
+此套件由相同的原始碼發布，會提供可直接部署的 `dist/` 資料夾。`^4` 代表採用所有 4.x 版本；若希望每次升級都經過人工確認，請指定確切版本。
+
+## 系統需求
+
+| 項目 | 最低需求 | 建議版本 |
+|---|---|---|
+| Bootstrap | 5.3.0 | 5.3.9（鎖定於 `package.json`） |
+| Node.js（安裝套件） | 20 | 24 LTS |
+| Node.js（從原始碼建置） | 22.22.3、24.16.0 或 26.3.0 | 24 LTS（CI 會測試 22、24、26） |
+| 瀏覽器 | 現代且持續更新的瀏覽器 | 最新穩定版 Chrome／Firefox／Safari／Edge |
+
+AdminLTE 4 **不支援 Internet Explorer**。如果必須支援 IE11，請使用 [AdminLTE 3](https://github.com/ColorlibHQ/AdminLTE/releases/tag/v3.2.0) 或更早版本。
+
+## 接下來可以閱讀
+
+- **[開始使用](getting-started.html)** — 十分鐘建立可運作的儀表板
+- **[版面配置](layout.html)** — app-wrapper 結構與響應式選項
+- **[自訂](customization.html)** — 修改色彩、側邊欄寬度與間距
+- **[從 v3 升級](migration.html)** — 升級既有 AdminLTE 3 專案
+
+## 發行版本與更新紀錄
+
+每次發行版本都會依新到舊順序列在[更新紀錄](changelog.html)頁面，內容取自儲存庫的 `CHANGELOG.md`。每個版本的 `dist/` 壓縮檔可在 [GitHub Releases](https://github.com/ColorlibHQ/AdminLTE/releases) 下載。
+
+舊版下載：
+[AdminLTE 3.2](https://github.com/ColorlibHQ/AdminLTE/releases/tag/v3.2.0) ·
+[AdminLTE 2](https://github.com/ColorlibHQ/AdminLTE/releases/tag/v2.4.18) ·
+[AdminLTE 1](https://github.com/ColorlibHQ/AdminLTE/releases/tag/1.3.1)
