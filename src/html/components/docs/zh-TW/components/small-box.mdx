@@ -1,0 +1,98 @@
+小型資訊方塊是 AdminLTE 的大型統計卡片：包含數值、標籤、放大的浮水印圖示，以及一個橫跨整個底部的連結，並使用純色主題背景。它是[第一個儀表板](../../index.html)頂端的四個統計卡片，只使用 CSS。如果你想要更精簡、圖示位於側邊的統計列，請改用[資訊方塊](info-box.html)。
+
+##### 基本範例
+
+~~~html
+<div class="row">
+  <div class="col-lg-3 col-6">
+    <div class="small-box text-bg-primary">
+      <div class="inner">
+        <h3>150</h3>
+        <p>新增訂單</p>
+      </div>
+      <i class="small-box-icon bi bi-bag-fill" aria-hidden="true"></i>
+      <a href="#" class="small-box-footer link-light link-underline-opacity-0">更多資訊 <i class="bi bi-arrow-right-circle" aria-hidden="true"></i></a>
+    </div>
+  </div>
+  <div class="col-lg-3 col-6">
+    <div class="small-box text-bg-success">
+      <div class="inner">
+        <h3>53<sup class="fs-5">%</sup></h3>
+        <p>跳出率</p>
+      </div>
+      <i class="small-box-icon bi bi-bar-chart-fill" aria-hidden="true"></i>
+      <a href="#" class="small-box-footer link-light link-underline-opacity-0">更多資訊 <i class="bi bi-arrow-right-circle" aria-hidden="true"></i></a>
+    </div>
+  </div>
+  <div class="col-lg-3 col-6">
+    <div class="small-box text-bg-warning">
+      <div class="inner">
+        <h3>44</h3>
+        <p>使用者註冊</p>
+      </div>
+      <i class="small-box-icon bi bi-person-plus-fill" aria-hidden="true"></i>
+      <a href="#" class="small-box-footer link-dark link-underline-opacity-0">更多資訊 <i class="bi bi-arrow-right-circle" aria-hidden="true"></i></a>
+    </div>
+  </div>
+  <div class="col-lg-3 col-6">
+    <div class="small-box text-bg-danger">
+      <div class="inner">
+        <h3>65</h3>
+        <p>不重複訪客</p>
+      </div>
+      <i class="small-box-icon bi bi-pie-chart-fill" aria-hidden="true"></i>
+      <a href="#" class="small-box-footer link-light link-underline-opacity-0">更多資訊 <i class="bi bi-arrow-right-circle" aria-hidden="true"></i></a>
+    </div>
+  </div>
+</div>
+~~~
+
+示範頁使用內嵌 SVG（class="small-box-icon"）繪製浮水印。像上方範例一樣，使用具有相同類別的圖示字型元素，也能得到相同效果。
+
+##### 結構與類別
+
+| 類別 | 說明 |
+|---|---|
+| .small-box | 統計卡片本體：圓角、卡片陰影，底部外距為 1.25rem。使用 .text-bg-* 工具類別設定顏色，也會自動選擇容易閱讀的文字色彩。 |
+| .inner | 數值（h3）和標籤（p）周圍的內距。 |
+| .small-box-icon | 浮水印圖示：大小 70px，固定在右上角，黑色透明度為 15%。滑鼠移到卡片上時，圖示會稍微放大。 |
+| .small-box-footer | 位於底部、橫跨整張卡片的連結，背景會稍微變暗。這個區域是選用的。 |
+
+##### 色彩與連結
+
+任何 .text-bg-{color} 工具類別都可以設定卡片顏色，包括 [adminlte-colors.css 擴充色盤](../colors.html)。頁尾連結的文字顏色要與背景搭配：深色背景使用 .link-light，warning 等淺色背景使用 .link-dark。.link-underline-opacity-0 可以移除底線。
+
+不放頁尾連結也沒有問題，.inner 的內距仍會讓版面保持平衡：
+
+~~~html
+<div class="small-box text-bg-dark">
+  <div class="inner">
+    <h3>$12,480</h3>
+    <p>本月營收</p>
+  </div>
+  <i class="small-box-icon bi bi-currency-dollar" aria-hidden="true"></i>
+</div>
+~~~
+
+##### 響應式行為
+
+- 在 sm 斷點以下，卡片文字會置中、浮水印圖示會隱藏、標籤字體會縮小，讓手機畫面可以每列放兩張卡片。
+- 在較窄的欄位（例如 .col-md-2、.col-md-3，以及相同尺寸的 .col-lg-*、.col-xl-*）中，數值字體會在 lg 和 xl 斷點之間從 2.2rem 縮小為 1.6rem，避免長數字換行。
+- 數值永遠不會換行（white-space: nowrap）。請保持數值簡短，或將大數字縮寫成「1.2k」。
+
+##### 無障礙設計
+
+- 數值預設使用 h3，因此每張卡片都會出現在頁面的標題清單中。如果不希望統計卡片出現在標題清單，請改用 p class="fs-2 fw-bold mb-2"。small-box h3 的樣式只會套用到 h3。
+- 同一頁可能有多個「更多資訊」連結。請使用螢幕閱讀器專用文字，讓每個連結更明確，例如：更多資訊，關於新增訂單。
+- 浮水印圖示請保留 aria-hidden="true"，因為標籤已經提供相同資訊。
+
+##### 從 AdminLTE 3 升級
+
+| 項目 | AdminLTE 3 | AdminLTE 4 |
+|---|---|---|
+| 顏色 | .bg-info、.bg-success 等 | .text-bg-info、.text-bg-success 等 |
+| 圖示 | .icon 容器內放 ionicons 或 Font Awesome | 直接在圖示元素或 SVG 上使用 .small-box-icon，不需要外層容器 |
+| 圖示庫 | Ionicons 和 Font Awesome | 可自由選擇；示範頁使用內嵌 SVG 和 Bootstrap Icons |
+| 頁尾連結 | 使用 .small-box-footer | 相同類別，另外可加上 .link-* 工具類別設定文字顏色 |
+
+AdminLTE 4 不再為 .icon 容器提供樣式，因此未升級的圖示會直接出現在標籤下方。請移除外層容器，並把 .small-box-icon 加到圖示本身。
