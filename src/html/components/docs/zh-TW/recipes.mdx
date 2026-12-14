@@ -1,0 +1,196 @@
+複製即可使用的實用範例，整理管理後台最常見的介面模式。每個範例都假設你已完成[開始使用](getting-started.html)，並有一個可正常運作的 AdminLTE 頁面。
+
+##### 多層側邊欄：圖示、徽章與標題
+
+使用 `.nav-header` 分組、巢狀 `.nav-treeview` 建立層級，並用 `.navbar-badge` 顯示數量。這也是示範儀表板採用的模式。
+
+```html
+<aside class="app-sidebar bg-body-secondary shadow" data-bs-theme="dark">
+  <div class="sidebar-brand"><a href="/" class="brand-link"><span class="brand-text fw-light">我的儀表板</span></a></div>
+  <div class="sidebar-wrapper">
+    <nav class="mt-2" aria-label="主要導覽">
+      <ul class="nav sidebar-menu flex-column" data-lte-toggle="treeview">
+        <li class="nav-header">主要功能</li>
+        <li class="nav-item"><a href="/" class="nav-link active"><i class="nav-icon bi bi-speedometer"></i><p>儀表板</p></a></li>
+        <li class="nav-item">
+          <a href="#" class="nav-link"><i class="nav-icon bi bi-folder"></i><p>專案 <span class="badge text-bg-info ms-2">12</span><i class="nav-arrow bi bi-chevron-right"></i></p></a>
+          <ul class="nav nav-treeview">
+            <li class="nav-item"><a href="#" class="nav-link"><i class="nav-icon bi bi-circle"></i><p>進行中</p></a></li>
+            <li class="nav-item"><a href="#" class="nav-link"><i class="nav-icon bi bi-circle"></i><p>已封存</p></a></li>
+          </ul>
+        </li>
+        <li class="nav-header">報表</li>
+        <li class="nav-item"><a href="#" class="nav-link"><i class="nav-icon bi bi-bar-chart"></i><p>銷售</p><span class="badge text-bg-danger ms-auto">3</span></a></li>
+      </ul>
+    </nav>
+  </div>
+</aside>
+```
+
+目前頁面應在伺服器輸出的對應導覽連結上加上 `.active`。若使用 SPA，則在路由切換時更新。
+
+##### 用 JavaScript 標示目前所在頁面
+
+AdminLTE 不會自動判斷目前頁面。請在對應連結設定 `.active` 與 `aria-current="page"`，並在每個父層項目設定 `.menu-open`。單頁應用程式每次切換路由前，先清除舊狀態，再標示新連結：
+
+```js
+function setActiveSidebarItem(path) {
+  const menu = document.querySelector(".sidebar-menu")
+  menu.querySelectorAll(".nav-link.active").forEach((el) => el.classList.remove("active"))
+  menu.querySelectorAll("[aria-current]").forEach((el) => el.removeAttribute("aria-current"))
+  const link = [...menu.querySelectorAll("a.nav-link[href]")].find((el) => el.pathname === path)
+  if (!link) return
+  link.classList.add("active")
+  link.setAttribute("aria-current", "page")
+  let item = link.closest(".nav-treeview")?.closest(".nav-item")
+  while (item) {
+    item.querySelector(":scope > .nav-link")?.classList.add("active")
+    if (!item.classList.contains("menu-open")) adminlte.Treeview.getOrCreateInstance(item).open()
+    item = item.parentElement.closest(".nav-treeview")?.closest(".nav-item")
+  }
+}
+setActiveSidebarItem(window.location.pathname)
+```
+
+##### 響應式資料表格
+
+將 `<table>` 放進 `.table-responsive`，窄螢幕就會出現水平捲軸，而不是讓表格超出卡片。若需要排序、篩選及分頁，可使用 [Tabulator](integrations.html#tabulator)；示範頁 `tables/data.html` 有完整範例。
+
+```html
+<div class="card">
+  <div class="card-header"><h3 class="card-title">近期訂單</h3></div>
+  <div class="card-body p-0">
+    <div class="table-responsive">
+      <table class="table table-striped align-middle mb-0">
+        <thead><tr><th>#</th><th>客戶</th><th>總額</th><th>狀態</th><th class="text-end">操作</th></tr></thead>
+        <tbody><!-- 資料列 --></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+```
+
+##### 頂端導覽列的使用者選單
+
+把以下選單放進 `.app-header` 內的 `<ul class="navbar-nav ms-auto">`：
+
+```html
+<li class="nav-item dropdown user-menu">
+  <a href="#" class="nav-link dropdown-toggle" data-bs-toggle="dropdown">
+    <span class="d-none d-md-inline me-1">王小明</span><i class="bi bi-person-circle fs-5"></i>
+  </a>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><a href="/profile" class="dropdown-item"><i class="bi bi-person me-2"></i>個人資料</a></li>
+    <li><a href="/settings" class="dropdown-item"><i class="bi bi-gear me-2"></i>設定</a></li>
+    <li><hr class="dropdown-divider"></li>
+    <li><a href="/logout" class="dropdown-item text-danger"><i class="bi bi-box-arrow-right me-2"></i>登出</a></li>
+  </ul>
+</li>
+```
+
+##### 連接真實語系的語言切換器
+
+頂端導覽列雖然附有語言選單，但只有 HTML 不會自動切換語言；必須由應用程式提供不同語系的頁面。每個語言項目都應是真正的連結，並指向同一頁面的另一語系，而不是只有 `#` 和點擊事件。
+
+1. **連結必須指向相同內容的其他語系頁面。** 真正的網址可加入書籤、供搜尋引擎索引，也能在 JavaScript 尚未載入時使用。請加上 `hreflang`。
+2. **語系應放在網址或伺服器可讀取的 Cookie。** 不建議只存在 `localStorage`，因為伺服器輸出 HTML 時必須先知道語系。
+3. **標示目前語言。** 同時使用 `.active`、`aria-current="true"`，並在切換按鈕的 `aria-label` 說明目前語言。國旗不等於語言。
+4. **RTL 語系必須載入 RTL 樣式表。** 不可只設定 `dir`；請同時載入 `adminlte.rtl.css`，並設定 `<html lang="ar" dir="rtl">`。詳見[由右至左支援](rtl.html)。
+
+##### KPI 統計卡片（small-box）
+
+常見儀表板會在頂部放置醒目的統計數字。可用 `text-bg-primary`，也可改成 `text-bg-success`、`text-bg-warning`、`text-bg-danger` 等色彩類別。
+
+```html
+<div class="row g-3"><div class="col-lg-3 col-6">
+  <div class="small-box text-bg-primary">
+    <div class="inner"><h3>150</h3><p>新增訂單</p></div>
+    <i class="bi bi-cart small-box-icon" aria-hidden="true"></i>
+    <a href="#" class="small-box-footer link-light">更多資訊 <i class="bi bi-arrow-right"></i></a>
+  </div>
+</div></div>
+```
+
+##### 麵包屑與頁面標題列
+
+所有示範頁常用 `.app-content-header`。左側放頁面標題，右側放麵包屑，並以 `aria-current="page"` 標示目前頁面。
+
+##### 時間軸
+
+時間軸適合活動紀錄、稽核日誌或產品路線圖。每個項目可包含圖示、時間、標題、內文與操作連結。完整樣式請參閱 `/UI/timeline.html`。
+
+##### 即時聊天元件
+
+`.direct-chat` 卡片適合客服或團隊聊天。標題列可放新訊息數量與聯絡人切換按鈕；內容區放訊息泡泡；底部放訊息輸入欄。完整頁面範例請參閱 `/pages/chat.html`。
+
+##### 回應版面或側邊欄變化
+
+可監聽外掛事件，在側邊欄收合或展開後重新計算表格尺寸：
+
+```js
+document.addEventListener("collapse.lte.push-menu", () => {
+  setTimeout(() => table.redraw(), 350)
+})
+document.addEventListener("open.lte.push-menu", () => {
+  setTimeout(() => table.redraw(), 350)
+})
+```
+
+這個方法也適用於 FullCalendar（呼叫 `calendar.updateSize()`）及其他需要讀取容器寬度的套件。Chart.js 會透過 `ResizeObserver` 監看容器，通常不必額外處理。
+
+##### 透過 fetch 將內容載入卡片
+
+載入遠端內容時，可在卡片標題顯示載入指示器，並在成功、失敗或完成時更新畫面。請注意：若伺服器回傳 HTML，只有在內容可信且已做好安全處理時，才可指派給 `innerHTML`；一般文字應使用 `textContent`，避免跨站指令碼風險。
+
+```js
+const spinner = document.getElementById("users-spinner")
+const body = document.getElementById("users-body")
+spinner.classList.remove("d-none")
+fetch("/api/users")
+  .then((r) => r.text())
+  .then((html) => { body.innerHTML = html })
+  .catch(() => { body.textContent = "載入失敗。" })
+  .finally(() => spinner.classList.add("d-none"))
+```
+
+##### 提交前確認破壞性操作
+
+刪除帳號等無法輕易復原的動作，應先用 Bootstrap Modal 顯示確認訊息，讓使用者選擇取消或確認。確認按鈕再提交 POST 表單。不要只靠瀏覽器的簡單提示框。
+
+##### 工具提示與彈出提示
+
+AdminLTE 不會自動初始化 Bootstrap 的 Tooltip 或 Popover。Bootstrap 為了效能，要求開發者自行啟用；只加上 `data-bs-toggle="tooltip"` 並不會生效。請在 `bootstrap.bundle.min.js` 載入後初始化：
+
+```js
+new bootstrap.Tooltip(document.body, { selector: '[data-bs-toggle="tooltip"]' })
+document.querySelectorAll('[data-bs-toggle="popover"]').forEach((el) => {
+  bootstrap.Popover.getOrCreateInstance(el)
+})
+```
+
+若移除元素時工具提示仍顯示，請先呼叫 `bootstrap.Tooltip.getInstance(el)?.dispose()`。彈出提示若含有表單欄位且位於 Modal 中，應把 `container` 設定為 Modal 內的元素，否則欄位會落在焦點控制範圍之外。Bootstrap 的清理器會移除 HTML 內容中的 `<button>`、`<input>` 和 `<form>`；互動內容應傳入 DOM 元素，不要傳入 HTML 字串。
+
+##### 讓圖表跟隨深色模式
+
+圖表通常畫在 Canvas 上，不會自動讀取 `data-bs-theme` 或 CSS。Chart.js 的座標軸、格線、提示框和圖例必須明確指定顏色，並在模式切換時重新套用。AdminLTE 示範頁的 `src/html/components/_chartjs.astro` 已提供預設設定；它會讀取 CSS 變數，並在主題變更時更新圖表。
+
+重要原則：使用函式讀取目前 CSS 變數，而非只設定固定字串。Chart.js 建立圖表時會複製部分預設值；後來只修改字串再呼叫 `chart.update()`，可能無法更新既有圖表的座標軸。資料集自行指定的顏色則會保留。若使用 `changed.lte.color-mode` 事件，可從 `e.detail.resolved` 取得 `"light"` 或 `"dark"`；若要同時涵蓋作業系統自動模式及程式直接修改屬性的情況，可使用 MutationObserver 監看 `data-bs-theme`。
+
+##### 將頁面列印成文件
+
+列印頁面時，AdminLTE 預設會隱藏頁首、側邊欄與頁尾，讓內容使用整張紙的寬度。外部連結網址會列印在連結後方，按鈕保留外框，背景改為黑白以節省墨水。
+
+若列印的是發票、報價單、工單或出貨單，通常不希望印出冗長網址或按鈕外框。可在 `<html>`、`<body>` 或指定容器加上 `data-lte-print="plain"`：
+
+```html
+<html lang="zh-TW" data-lte-print="plain">
+<div class="card" data-lte-print="plain">…發票內容…</div>
+```
+
+若要列印整個應用程式畫面（包含導覽列），可設定 `data-lte-print="app"`。若只想恢復其中一部分，可使用 Bootstrap 的 `.d-print-flex`、`.d-print-block`；不希望列印的工具列仍可使用 `.d-print-none`。
+
+##### 接下來可以閱讀
+
+- [JavaScript 外掛總覽](javascript/plugins-overview.html)：查看各外掛的事件名稱與方法。
+- [建議整合套件](integrations.html)：了解更多第三方工具。
+- [自訂外觀](customization.html)：調整色彩、側邊欄寬度與斷點。
