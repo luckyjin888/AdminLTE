@@ -9,7 +9,7 @@ const pathSegments = pathname.split("/").filter((segment) => segment !== "")
 const depth = pathSegments.length > 0 ? pathSegments.length - 1 : 0
 const rootPath = depth === 0 ? "./" : "../".repeat(depth)
 const docsPath = "../".repeat(Math.max(0, depth - 1)) + "docs/"
-const componentPages = ["miscellaneous", "info-box", "small-box", "card", "alerts", "callout", "ribbons", "main-sidebar", "progress", "accordion", "toasts"]
+const componentPages = ["miscellaneous", "info-box", "small-box", "card", "alerts", "callout", "ribbons", "main-sidebar", "progress", "accordion", "toasts", "direct-chat"]
 const englishHref = componentPages.includes(page) ? rootPath + "docs/components/" + page + ".html" : rootPath + "docs/" + page + ".html"
 ---
 
@@ -152,7 +152,13 @@ const englishHref = componentPages.includes(page) ? rootPath + "docs/components/
                   <p>小型資訊方塊</p>
                 </a>
               </li>
-              <li class="nav-item">\n                <a href={docsPath + "components/progress.html"} class:list={["nav-link", page === "progress" && "active"]}>\n                  <i class="nav-icon bi bi-bar-chart-steps"></i>\n                  <p>進度條</p>\n                </a>\n              </li>\n              <li class="nav-item">\n                <a href={docsPath + "components/accordion.html"} class:list={["nav-link", page === "accordion" && "active"]}>\n                  <i class="nav-icon bi bi-list-nested"></i>\n                  <p>手風琴</p>\n                </a>\n              </li>\n              <li class="nav-item">\n                <a href={docsPath + "components/toasts.html"} class:list={["nav-link", page === "toasts" && "active"]}>\n                  <i class="nav-icon bi bi-chat-square-text"></i>\n                  <p>提示訊息</p>\n                </a>\n              </li>\n              <li class="nav-header">其他文件</li>
+              <li class="nav-item">\n                <a href={docsPath + "components/progress.html"} class:list={["nav-link", page === "progress" && "active"]}>\n                  <i class="nav-icon bi bi-bar-chart-steps"></i>\n                  <p>進度條</p>\n                </a>\n              </li>\n              <li class="nav-item">\n                <a href={docsPath + "components/accordion.html"} class:list={["nav-link", page === "accordion" && "active"]}>\n                  <i class="nav-icon bi bi-list-nested"></i>\n                  <p>手風琴</p>\n                </a>\n              </li>\n              <li class="nav-item">\n                <a href={docsPath + "components/toasts.html"} class:list={["nav-link", page === "toasts" && "active"]}>\n                  <i class="nav-icon bi bi-chat-square-text"></i>\n                  <p>提示訊息</p>\n                </a>\n              </li>\n              <li class="nav-item">
+                <a href={docsPath + "components/direct-chat.html"} class:list={["nav-link", page === "direct-chat" && "active"]}>
+                  <i class="nav-icon bi bi-chat-dots"></i>
+                  <p>直接聊天</p>
+                </a>
+              </li>
+              <li class="nav-header">其他文件</li>
               <li class="nav-item">
                 <a href={rootPath + "docs/layout.html"} class="nav-link">
                   <i class="nav-icon bi bi-grid"></i>
