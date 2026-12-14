@@ -81,7 +81,7 @@ $border-radius:          .25rem;
 @import "node_modules/admin-lte/src/scss/adminlte";
 ~~~
 
-> **注意：** 編譯 Sass 原始碼需要安裝 bootstrap。從 4.1 起，它是 admin-lte 的 peer dependency（同儕相依套件），npm 會自動一併安裝。請確認 Sass 編譯器能找到 bootstrap/... 匯入路徑，例如加入 node_modules 到載入路徑：使用 sass --load-path=node_modules，或在 Vite 設定 css: { preprocessorOptions: { scss: { loadPaths: ["node_modules"] } } }。
+> **注意：** 編譯 Sass 原始碼需要安裝 bootstrap。從 4.1 起，它是 admin-lte 的 peer dependency（同儕相依套件），npm 會自動一併安裝。請確認 Sass 編譯器能找到 bootstrap/... 匯入路徑，例如加入 node_modules 到載入路徑：使用 sass --load-path=node_modules，或在 Vite 的 SCSS 預處理器設定中，將 node_modules 加入 loadPaths 載入路徑。
 
 ##### 重新編譯 SCSS
 
