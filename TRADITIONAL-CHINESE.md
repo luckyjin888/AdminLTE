@@ -4,6 +4,8 @@
 
 ## 目前可用頁面
 
+- /zh-TW/docs/faq.html：常見問題。
+
 - /zh-TW.html：繁體中文互動式儀表板示範。
 - /zh-TW/docs/introduction.html：安裝方式。
 - /zh-TW/docs/getting-started.html：開始使用。
