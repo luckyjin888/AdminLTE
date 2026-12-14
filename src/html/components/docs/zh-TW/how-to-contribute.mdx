@@ -1,0 +1,39 @@
+# 如何貢獻 AdminLTE
+
+我們非常歡迎你參與貢獻！如果你是第一次參與開放原始碼專案，可以先觀看這段[新手入門影片](https://youtu.be/GbqSvJs-6W4)。
+
+1. 貢獻規範：
+   - 提交貢獻時，你同意授予 AdminLTE.io 非專屬授權，讓我們能在認為合適的任何情境中使用你的貢獻。
+   - 如果使用其他人提供的內容，必須確認該內容採用適當的[開放原始碼授權](https://opensource.org/licenses)。
+   - 所有貢獻都必須透過 GitHub Pull Request 提交。
+   - 提交的程式碼必須能在所有受支援的瀏覽器中正常運作，請先查看[瀏覽器支援說明](browser-support.html)。
+
+2. 安裝與準備：
+   - Fork 這個儲存庫（可參考[GitHub Fork 教學](https://help.github.com/articles/fork-a-repo/)）。
+   - 將你的 Fork 複製到本機：
+
+   ~~~bash
+   git clone https://github.com/YOUR_USERNAME/AdminLTE.git
+   ~~~
+
+   - 從 master 分支建立新的工作分支。
+
+3. 編譯 dist 檔案（開發流程）：
+   - 編譯 dist 檔案需要 Node.js 22.22.3 以上、24.16.0 以上或 26.3.0 以上版本，以及 npm 10 以上。
+   - 執行 npm ci，安裝鎖定版本的相依套件。
+   - 執行 npm run dev，啟動開發模式、資產監看程式與 Astro 即時示範網站（http://localhost:3000）。
+   - 只修改 ./src 資料夾，或完成貢獻所必需的 package.json。
+   - 不要修改 ./dist/**，因為這裡存放的是編譯產物，Pull Request 不應包含這些檔案。
+   - 執行 npm test（單元測試），接著執行 npm run build、npm run test-browser 和 npm run test-a11y。瀏覽器測試需要先執行 npx playwright install chromium 安裝瀏覽器。
+   - 建立 Pull Request 前，執行 npm run production。這個指令會執行 Lint、單元測試、資產編譯，以及 gzip 大小預算檢查。
+
+4. 向 master 分支建立 Pull Request。
+
+## 線上快速建立貢獻環境
+
+你可以使用 [GitHub Codespaces](https://docs.github.com/en/codespaces) 這個線上 IDE。它對開放原始碼專案提供免費使用額度。只要點一下，就能啟動工作環境，並自動完成：
+
+- 複製 AdminLTE 儲存庫。
+- 在 [Codespaces](https://docs.github.com/en/codespaces) 或 [Gitpod](https://gitpod.io/from-referrer/) 開啟專案。
+- 安裝相依套件。
+- 執行 npm run dev 啟動開發伺服器。
