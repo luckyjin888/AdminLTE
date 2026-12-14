@@ -1,0 +1,33 @@
+name: zh-TW localization build
+
+on:
+  push:
+    branches:
+      - feature/traditional-chinese-zh-tw
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install dependencies
+        run: npm ci
+      - name: Build AdminLTE and documentation
+        run: npm run build
+      - name: Upload generated HTML
+        uses: actions/upload-artifact@v4
+        with:
+          name: adminlte-zh-tw-build
+          path: dist/html/
+          if-no-files-found: error
+          retention-days: 7
