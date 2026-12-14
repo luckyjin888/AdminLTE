@@ -79,6 +79,18 @@ const rootPath = depth === 0 ? "./" : "../".repeat(depth)
                   <p>色彩模式</p>
                 </a>
               </li>
+              <li class="nav-item">
+                <a href="license.html" class:list={["nav-link", page === "license" && "active"]}>
+                  <i class="nav-icon bi bi-file-earmark-text"></i>
+                  <p>授權條款</p>
+                </a>
+              </li>
+              <li class="nav-item">
+                <a href="rtl.html" class:list={["nav-link", page === "rtl" && "active"]}>
+                  <i class="nav-icon bi bi-text-paragraph"></i>
+                  <p>由右至左版面</p>
+                </a>
+              </li>
               <li class="nav-header">其他文件</li>
               <li class="nav-item">
                 <a href={rootPath + "docs/layout.html"} class="nav-link">
