@@ -27,7 +27,7 @@ jobs:
       - name: Verify translated routes were generated
         run: |
           test -s dist/zh-TW.html
-          for page in introduction getting-started browser-support color-mode license rtl how-to-contribute deployment; do
+          for page in introduction getting-started browser-support color-mode license rtl how-to-contribute deployment migration; do
             test -s "dist/zh-TW/docs/$page.html"
             grep -q '<html lang="zh-TW">' "dist/zh-TW/docs/$page.html"
           done
