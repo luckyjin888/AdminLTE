@@ -13,7 +13,7 @@ dist/css/adminlte.rtl.min.css
 
 選用的樣式表也會產生相同版本。例如 [Select2 相容主題](../../docs/integrations.html#select2-compatibility-theme)，除了 LTR 版本，也會提供 adminlte-select2.rtl.css 和 .rtl.min.css。
 
-若要讓頁面改用 RTL，請替換樣式表，並在 <html> 元素上設定 dir="rtl"：
+若要讓頁面改用 RTL，請替換樣式表，並在 HTML 根元素上設定 dir="rtl"：
 
 ~~~html
 <html lang="ar" dir="rtl">
@@ -84,7 +84,7 @@ npm run css-minify
 ##### 哪些內容不會自動翻轉？
 
 - Bootstrap Icons（SVG 圖示）：大多數圖示沒有方向性；但代表方向的箭頭（例如 bi-arrow-right、bi-chevron-right）需要手動換成對應的 -left 圖示。
-- 內嵌圖片、圖表和第三方元件：它們的內部版面不會因為 dir 改變。請檢查 Chart.js、FullCalendar、Tabulator 等整合是否提供 RTL 選項。示範頁的 Chart.js 預設設定會在 <html dir="rtl"> 時，替圖例和工具提示設定 rtl: true。
+- 內嵌圖片、圖表和第三方元件：它們的內部版面不會因為 dir 改變。請檢查 Chart.js、FullCalendar、Tabulator 等整合是否提供 RTL 選項。示範頁的 Chart.js 預設設定會在 HTML 元素設定 RTL 時，替圖例和工具提示設定 rtl: true。
 - 數字：即使位於 RTL 區域，數字仍維持 LTR。這是 Unicode 雙向文字演算法的標準行為，不是錯誤。
 
 ##### 常見注意事項
