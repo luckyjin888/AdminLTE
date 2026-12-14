@@ -1,0 +1,80 @@
+資訊方塊是一種精簡的統計列：包含方形圖示、標籤、數值，以及可選擇加入的進度條。它比[小型資訊方塊](small-box.html)能在更少空間內呈現更多數字，而且只使用 CSS。[資訊方塊示範頁](../../widgets/info-box.html)展示了所有樣式。
+
+##### 基本範例
+
+~~~html
+<div class="row">
+  <div class="col-md-6">
+    <div class="info-box">
+      <span class="info-box-icon text-bg-primary shadow-sm"><i class="bi bi-gear-fill" aria-hidden="true"></i></span>
+      <div class="info-box-content">
+        <span class="info-box-text">CPU 使用率</span>
+        <span class="info-box-number">10 <small>%</small></span>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-6">
+    <div class="info-box">
+      <span class="info-box-icon text-bg-success shadow-sm"><i class="bi bi-cart-fill" aria-hidden="true"></i></span>
+      <div class="info-box-content">
+        <span class="info-box-text">銷售額</span>
+        <span class="info-box-number">760</span>
+      </div>
+    </div>
+  </div>
+</div>
+~~~
+
+##### 彩色方塊與進度條
+
+把色彩套用到整個方塊，而不只是圖示。再加入進度條和說明文字。進度條及其軌道會自動使用方塊的文字色彩。
+
+~~~html
+<div class="info-box text-bg-primary">
+  <span class="info-box-icon"><i class="bi bi-bookmark-fill" aria-hidden="true"></i></span>
+  <div class="info-box-content">
+    <span class="info-box-text">書籤</span>
+    <span class="info-box-number">41,410</span>
+    <div class="progress" role="progressbar" aria-label="書籤成長率" aria-valuenow="70" aria-valuemin="0" aria-valuemax="100">
+      <div class="progress-bar" style="width: 70%"></div>
+    </div>
+    <span class="progress-description">30 天內增加 70%</span>
+  </div>
+</div>
+~~~
+
+##### 結構與類別
+
+| 類別 | 說明 |
+|---|---|
+| .info-box | 整個統計列：使用 Flex 排版，最小高度為 80px，背景採用 body 色彩並帶有卡片陰影。加入 .text-bg-* 工具類別即可為整個方塊上色。 |
+| .info-box-icon | 寬度 70px 的方形圖示區。若方塊本身沒有底色，可使用 .text-bg-* 設定圖示區顏色。裡面可放圖示或圖片。 |
+| .info-box-content | 放置文字的欄位。 |
+| .info-box-text | 標籤。文字過長時會以省略號截斷，不會換行。 |
+| .info-box-number | 粗體數值。 |
+| .progress | 位於內容欄中的 2px 進度條。 |
+| .progress-description | 進度條下方的說明文字，也會在太長時截斷。 |
+| .info-box-more | 可選擇加入的尾端連結。 |
+
+##### 響應式行為
+
+在較窄的欄位（例如 .col-md-2、.col-md-3，以及對應的 lg／xl 尺寸）中，進度說明會在 md 和 lg 斷點之間隱藏；到 lg 時以 .75rem 顯示，到 xl 時改為 1rem。
+
+標籤和說明文字都不會換行。文字太長時會被截斷，不會把方塊撐高。建議標籤控制在兩到三個詞。
+
+##### 無障礙設計
+
+- 圖示請設定 aria-hidden="true"，讓螢幕閱讀器讀取標籤即可知道數字代表什麼。
+- 每個進度條都應設定 role="progressbar"、aria-value* 屬性和 aria-label。否則螢幕閱讀器無法辨識進度條。
+- 因為標籤可能被截斷，如果文字可能顯示不完整，請加上 title 屬性提供完整內容。
+
+##### 從 AdminLTE 3 升級
+
+| 項目 | AdminLTE 3 | AdminLTE 4 |
+|---|---|---|
+| 圖示顏色 | .info-box-icon.bg-info | .info-box-icon.text-bg-info |
+| 方塊顏色 | .info-box.bg-info | .info-box.text-bg-info |
+| 陰影 | 在圖示上使用 .elevation-1 | 使用 .shadow-sm |
+| 圖示庫 | Font Awesome（far fa-envelope） | 可自由選擇；示範頁使用 Bootstrap Icons |
+
+整體結構和其他類別名稱都維持不變。
