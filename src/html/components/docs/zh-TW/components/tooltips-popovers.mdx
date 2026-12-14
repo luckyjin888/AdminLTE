@@ -82,7 +82,7 @@ new bootstrap.Tooltip(el, { placement: "bottom" })
 | html | false | 是否將 title 和 content 當成 HTML 顯示。除非關閉 sanitize，否則內容會先清理。 |
 | container | false | 指定彈出內容要加入的元素或選擇器。若父層有 overflow: hidden，通常可設為 body。 |
 | customClass | '' | 為這個彈出視窗加入額外 CSS 類別。 |
-| delay | 0 | 顯示或隱藏前等待的毫秒數，也可傳入 { show, hide }。 |
+| delay | 0 | 顯示或隱藏前等待的毫秒數，也可傳入 `{ show, hide }`。 |
 | animation | true | 是否使用淡入淡出動畫。 |
 | offset | [0, 6]（Tooltip）、[0, 8]（Popover） | 與觸發元素的距離，格式為 [skidding, distance]。 |
 | boundary | 'clippingParents' | Popper 用來限制彈出視窗範圍的元素。 |
@@ -135,7 +135,7 @@ export const coloured = `
 
 - **卡片工具按鈕：** 在 .card-header > .card-tools 中，AdminLTE 會為帶有 data-bs-toggle="tooltip" 的元素設定 position: relative。請將屬性放在 .btn-tool 按鈕上。只有圖示的按鈕仍須提供 aria-label，工具提示不能取代它。
 - **彈出內容被裁切：** 如果父層使用 overflow: hidden 或 overflow: auto（例如側邊欄外框或可捲動表格），彈出內容可能被切掉。可設定 data-bs-container="body"。
-- **稍後才加入的內容：** new bootstrap.Tooltip(el) 只會初始化執行當下已存在的元素。插入新內容後，請再次初始化；或一次使用事件委派：new bootstrap.Tooltip(document.body, { selector: '[data-bs-toggle="tooltip"]' })。
+- **稍後才加入的內容：** new bootstrap.Tooltip(el) 只會初始化執行當下已存在的元素。插入新內容後，請再次初始化；或一次使用事件委派：`new bootstrap.Tooltip(document.body, { selector: '[data-bs-toggle="tooltip"]' })`。
 - **移除元素：** 移除仍開啟工具提示的觸發元素前，請先執行 bootstrap.Tooltip.getInstance(el)?.dispose()，避免提示框留在畫面上。
 
 ##### 無障礙設計
