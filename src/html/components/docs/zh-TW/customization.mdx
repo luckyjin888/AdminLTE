@@ -1,0 +1,178 @@
+AdminLTE 沿用 Bootstrap 5.3 以 CSS 自訂屬性為核心的主題系統，並在上面加入自己的 SCSS 變數。你可以用兩種方式調整外觀：
+
+1. **CSS 自訂屬性**：快速、不需要重新建置，直接適用於已編譯的 CSS。
+2. **SCSS 變數**：需要重新建置，但可以調整所有細節，包括網格斷點和側邊欄寬度。
+
+##### 快速調整：使用 CSS 變數
+
+Bootstrap 和 AdminLTE 在 :root 暴露數十個 CSS 自訂屬性。你可以在自己的樣式表覆寫它們，不必重新建置就能更換主題：
+
+~~~css
+:root,
+[data-bs-theme="light"] {
+  --bs-primary: #6610f2;        /* 將 Bootstrap 藍色改成紫色 */
+  --bs-primary-rgb: 102, 16, 242;
+  --bs-body-bg: #f3f4f6;
+}
+
+[data-bs-theme="dark"] {
+  --bs-body-bg: #14171c;        /* 比 Bootstrap 預設值更深 */
+  --bs-body-color: #e9ecef;
+}
+~~~
+
+使用 var(--bs-primary) 的元件（AdminLTE 大部分介面裝飾都如此）會自動套用新色彩。
+
+###### 值得認識的常用變數
+
+| 變數 | 預設值 | 控制項目 |
+|---|---|---|
+| --bs-primary | #0d6efd | 品牌主色，用於側邊欄作用中項目、主要按鈕 |
+| --bs-body-bg | #fff（淺色）／#212529（深色） | 頁面背景 |
+| --bs-body-color | #212529 | 預設文字顏色 |
+| --bs-border-color | #dee2e6 | 所有細邊框 |
+| --bs-border-radius | .375rem | 卡片、按鈕、輸入框的預設圓角 |
+| --bs-border-radius-lg | .5rem | 較大的圓角，常用於對話框 |
+| --bs-font-sans-serif | system-ui, ... | 預設字型組合 |
+
+完整清單請參閱 [Bootstrap CSS 變數](https://getbootstrap.com/docs/5.3/customize/css-variables/)。
+
+如果你需要的不只是 Bootstrap 的八種主題色，例如海軍藍側邊欄、青綠色資訊方塊，或要把品牌藍變成可直接使用的 .text-bg-brand，請使用選用的[延伸色盤](colors.html)。它提供十二種設計色彩，也能透過一行 Sass 設定（$lte-palette-custom）加入自己的色彩。它是獨立樣式表，只有載入時才會增加檔案大小。
+
+##### SCSS 變數
+
+如果你從原始碼建置（例如複製 Git 儲存庫，或透過 npm 安裝後使用自己的打包工具），請編輯 [src/scss/_variables.scss](https://github.com/ColorlibHQ/AdminLTE/blob/master/src/scss/_variables.scss)，再重新編譯。
+
+以下列出最常覆寫的變數及其預設值：
+
+~~~scss
+// 側邊欄
+$lte-sidebar-width:          250px;       // 收合成迷你模式時約為 70px
+$lte-sidebar-breakpoint:     lg;          // 側邊欄開始移出畫面的斷點
+$lte-sidebar-padding-x:      .5rem;
+$lte-sidebar-padding-y:      .5rem;
+
+// 側邊欄色彩（淺色主題）
+$lte-sidebar-color:          $gray-800;
+$lte-sidebar-hover-bg:       rgba($black, .1);
+$lte-sidebar-active-color:   $black;
+$lte-sidebar-menu-active-bg: rgba($black, .1);
+
+// 頁首
+$lte-app-header-height:      $nav-link-height + ($lte-app-header-link-padding-y * 2);
+$lte-app-header-bottom-border-color: var(--#{$prefix}border-color);
+
+// 動畫
+$lte-transition-speed:       .3s;
+$lte-transition-fn:          ease-in-out;
+~~~
+
+AdminLTE 在 [src/scss/_bootstrap-overrides.scss](https://github.com/ColorlibHQ/AdminLTE/blob/master/src/scss/_bootstrap-overrides.scss) 修改約十個 Bootstrap 預設值；其他 Bootstrap 變數（按鈕色彩、間距比例、斷點）都維持原本設定。所有變數都使用 !default，因此你可以在匯入 AdminLTE 之前，先於自己的 SCSS 檔案覆寫：
+
+~~~scss
+// my-theme.scss
+
+// 1. 先設定自己的變數
+$primary:                #6610f2;
+$lte-sidebar-width:      280px;
+$border-radius:          .25rem;
+
+// 2. 再匯入 AdminLTE（它會一併匯入 Bootstrap）
+@import "node_modules/admin-lte/src/scss/adminlte";
+~~~
+
+> **注意：** 編譯 Sass 原始碼需要安裝 bootstrap。從 4.1 起，它是 admin-lte 的 peer dependency（同儕相依套件），npm 會自動一併安裝。請確認 Sass 編譯器能找到 bootstrap/... 匯入路徑，例如加入 node_modules 到載入路徑：使用 sass --load-path=node_modules，或在 Vite 設定 css: { preprocessorOptions: { scss: { loadPaths: ["node_modules"] } } }。
+
+##### 重新編譯 SCSS
+
+如果你已複製 AdminLTE 儲存庫，建置流程已經設定完成：
+
+~~~bash
+npm install
+npm run css             # 單次建置，輸出至 dist/css/
+npm run watch-css-main  # 開發期間監看檔案變更並重新建置
+~~~
+
+如果你的專案把 AdminLTE 當成相依套件，請讓打包工具讀取 node_modules/admin-lte/src/scss/adminlte.scss。例如：
+
+~~~js
+// Vite / Rollup / Webpack
+import "admin-lte/src/scss/adminlte.scss"
+~~~
+
+##### 自訂側邊欄品牌標誌
+
+.sidebar-brand 元素可以放文字、圖片，或兩者一起使用。HTML 範例如下：
+
+~~~html
+<div class="sidebar-brand">
+  <a href="/" class="brand-link">
+    <img src="/assets/logo.svg" alt="Logo" class="brand-image opacity-75 shadow" />
+    <span class="brand-text fw-light">My Dashboard</span>
+  </a>
+</div>
+~~~
+
+如果你希望側邊欄收合成迷你模式時切換 Logo，AdminLTE 已提供內建寫法。請參閱 [Logo Switch 版面示範](../layout/logo-switch.html)。
+
+##### 自訂深色模式
+
+AdminLTE 遵循 Bootstrap 5.3 的 data-bs-theme 屬性系統。若要自訂深色模式色彩，請在 [data-bs-theme="dark"] 範圍內設定變數：
+
+~~~css
+[data-bs-theme="dark"] {
+  --bs-primary: #4dabf7;          /* 深色背景使用較亮的主色 */
+  --lte-sidebar-color: #e9ecef;
+  --lte-sidebar-active-color: #fff;
+}
+~~~
+
+[色彩模式](color-mode.html)頁面介紹切換屬性的 HTML 寫法與 JavaScript 程式碼。
+
+##### 自訂側邊欄配色
+
+AdminLTE 的側邊欄預設採用淺色模式，但示範頁會在 .app-sidebar 上套用 data-bs-theme="dark"，讓深色側邊欄搭配淺色頁面。你可以自由組合：
+
+**淺色頁面、深色側邊欄（示範頁使用的方式）：**
+
+~~~html
+<body class="bg-body-tertiary">
+  <aside class="app-sidebar bg-body-secondary shadow" data-bs-theme="dark">
+    ...
+  </aside>
+</body>
+~~~
+
+**淺色頁面、淺色側邊欄：**
+
+~~~html
+<body class="bg-body-tertiary">
+  <aside class="app-sidebar bg-body shadow border-end">
+    ...
+  </aside>
+</body>
+~~~
+
+##### 緊湊模式
+
+在 .app-wrapper（或它上層的任何元素）加入 .compact-mode，即可縮小整個版面的內距。這很適合資料密集的管理儀表板。緊湊模式的尺寸由 _variables.scss 中以 -compact 結尾的變數控制。
+
+~~~html
+<div class="app-wrapper compact-mode">
+  <!-- 頁首、側邊欄和主要內容都會使用較緊湊的間距 -->
+</div>
+~~~
+
+##### 何時重新編譯，何時在執行時覆寫？
+
+| 自訂項目 | CSS 變數 | 重新編譯 SCSS |
+|---|---|---|
+| 品牌色彩 | ✅ | ✅ |
+| 主體／文字色彩 | ✅ | ✅ |
+| 邊框圓角 | ✅ | ✅ |
+| 側邊欄寬度 | ❌（不是 CSS 變數） | ✅ |
+| 斷點變更 | ❌ | ✅ |
+| 間距比例 | ❌ | ✅ |
+| 字型大小 | 部分支援 | ✅（可完整控制） |
+
+能使用 CSS 變數的地方，盡量使用 CSS 變數。這樣升級 AdminLTE 時比較不會產生合併衝突。只有在需要改變結構（例如側邊欄寬度、斷點），而 CSS 變數無法處理時，才使用 SCSS 覆寫。
