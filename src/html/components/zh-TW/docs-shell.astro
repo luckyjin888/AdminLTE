@@ -9,7 +9,7 @@ const pathSegments = pathname.split("/").filter((segment) => segment !== "")
 const depth = pathSegments.length > 0 ? pathSegments.length - 1 : 0
 const rootPath = depth === 0 ? "./" : "../".repeat(depth)
 const docsPath = "../".repeat(Math.max(0, depth - 1)) + "docs/"
-const componentPages = ["miscellaneous", "info-box", "small-box", "card", "alerts", "callout", "ribbons", "main-sidebar"]
+const componentPages = ["miscellaneous", "info-box", "small-box", "card", "alerts", "callout", "ribbons", "main-sidebar", "progress"]
 const englishHref = componentPages.includes(page) ? rootPath + "docs/components/" + page + ".html" : rootPath + "docs/" + page + ".html"
 ---
 
@@ -152,7 +152,7 @@ const englishHref = componentPages.includes(page) ? rootPath + "docs/components/
                   <p>小型資訊方塊</p>
                 </a>
               </li>
-              <li class="nav-header">其他文件</li>
+              <li class="nav-item">\n                <a href={docsPath + "components/progress.html"} class:list={["nav-link", page === "progress" && "active"]}>\n                  <i class="nav-icon bi bi-bar-chart-steps"></i>\n                  <p>進度條</p>\n                </a>\n              </li>\n              <li class="nav-header">其他文件</li>
               <li class="nav-item">
                 <a href={rootPath + "docs/layout.html"} class="nav-link">
                   <i class="nav-icon bi bi-grid"></i>
