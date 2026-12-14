@@ -1,0 +1,198 @@
+import Example from "@components/docs/_example.astro"
+
+AdminLTE 4 直接使用 Bootstrap 5 的手風琴元件：下方的 HTML 結構、CSS 類別和 `data-bs-*` 屬性都來自 Bootstrap，再由 AdminLTE 的 CSS 和色彩模式負責外觀。本頁介紹管理後台常見的用法：設定或常見問題手風琴、放在卡片內的無外框版本、可同時展開多個面板，以及加號和減號圖示。完整選項請參考 [Bootstrap 手風琴文件](https://getbootstrap.com/docs/5.3/components/accordion/)。
+
+##### 基本範例
+
+export const basic = `
+<div class="accordion" id="accordionExample">
+  <div class="accordion-item">
+    <h2 class="accordion-header">
+      <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#collapseOne" aria-expanded="true" aria-controls="collapseOne">
+        帳戶設定
+      </button>
+    </h2>
+    <div id="collapseOne" class="accordion-collapse collapse show" data-bs-parent="#accordionExample">
+      <div class="accordion-body">姓名、電子郵件地址和時區。</div>
+    </div>
+  </div>
+  <div class="accordion-item">
+    <h2 class="accordion-header">
+      <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseTwo" aria-expanded="false" aria-controls="collapseTwo">
+        通知設定
+      </button>
+    </h2>
+    <div id="collapseTwo" class="accordion-collapse collapse" data-bs-parent="#accordionExample">
+      <div class="accordion-body">選擇哪些事件要寄送電子郵件或瀏覽器通知。</div>
+    </div>
+  </div>
+  <div class="accordion-item">
+    <h2 class="accordion-header">
+      <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseThree" aria-expanded="false" aria-controls="collapseThree">
+        安全性
+      </button>
+    </h2>
+    <div id="collapseThree" class="accordion-collapse collapse" data-bs-parent="#accordionExample">
+      <div class="accordion-body">密碼、雙重驗證和目前登入的工作階段。</div>
+    </div>
+  </div>
+</div>
+`
+
+<Example title="手風琴" code={basic} js />
+
+`data-bs-parent` 會讓面板互相排斥：打開其中一個面板時，其他面板會自動關閉。切換功能需要 Bootstrap JavaScript，而 AdminLTE 每個頁面都已載入這個程式。
+
+##### 可同時展開多個面板
+
+從每個 `.accordion-collapse` 移除 `data-bs-parent`，就可以同時打開多個面板。這種方式適合較長的設定頁面，讓使用者可以同時比較不同區塊。
+
+export const alwaysOpen = `
+<div class="accordion">
+  <div class="accordion-item">
+    <h2 class="accordion-header">
+      <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#openOne" aria-expanded="true" aria-controls="openOne">
+        帳單地址
+      </button>
+    </h2>
+    <div id="openOne" class="accordion-collapse collapse show">
+      <div class="accordion-body">用於發票和收據的地址。</div>
+    </div>
+  </div>
+  <div class="accordion-item">
+    <h2 class="accordion-header">
+      <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#openTwo" aria-expanded="true" aria-controls="openTwo">
+        收件地址
+      </button>
+    </h2>
+    <div id="openTwo" class="accordion-collapse collapse show">
+      <div class="accordion-body">訂單送達的地址。</div>
+    </div>
+  </div>
+</div>
+`
+
+<Example title="可同時展開多個面板" code={alwaysOpen} js />
+
+##### 卡片內的無外框手風琴
+
+加入 `.accordion-flush` 可以移除外框和圓角，讓手風琴貼齊[卡片](card.html)邊緣。請直接放在卡片裡，不要再包一層 `.card-body`，否則內容區的內距會留下一圈空白。
+
+export const flush = `
+<div class="card">
+  <div class="card-header">
+    <h3 class="card-title">常見問題</h3>
+  </div>
+  <div class="accordion accordion-flush" id="faqFlush">
+    <div class="accordion-item">
+      <h4 class="accordion-header">
+        <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faqOne" aria-expanded="false" aria-controls="faqOne">
+          之後可以更改方案嗎？
+        </button>
+      </h4>
+      <div id="faqOne" class="accordion-collapse collapse" data-bs-parent="#faqFlush">
+        <div class="accordion-body">可以。更改會在下一個計費週期開始時生效。</div>
+      </div>
+    </div>
+    <div class="accordion-item">
+      <h4 class="accordion-header">
+        <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faqTwo" aria-expanded="false" aria-controls="faqTwo">
+          可以申請退款嗎？
+        </button>
+      </h4>
+      <div id="faqTwo" class="accordion-collapse collapse" data-bs-parent="#faqFlush">
+        <div class="accordion-body">購買後 14 天內可以申請，無須說明理由。</div>
+      </div>
+    </div>
+  </div>
+</div>
+`
+
+<Example title="卡片內的無外框手風琴" code={flush} js />
+
+AdminLTE 的[常見問題頁面](../../pages/faq.html)也使用相同結構，每個主題各有一組手風琴。
+
+##### 加號和減號圖示
+
+Bootstrap 預設使用背景圖片繪製箭頭。若想改成加號，展開後變成減號，可以使用遮罩（mask）取代背景圖片。遮罩會使用按鈕目前的文字顏色，因此也能配合深色模式：
+
+export const plusMinus = `
+<div class="accordion accordion-plus-minus" id="accordionPlus">
+  <div class="accordion-item">
+    <h2 class="accordion-header">
+      <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#plusOne" aria-expanded="true" aria-controls="plusOne">
+        內容包含哪些項目？
+      </button>
+    </h2>
+    <div id="plusOne" class="accordion-collapse collapse show" data-bs-parent="#accordionPlus">
+      <div class="accordion-body">下載內容包含所有頁面、元件和外掛。</div>
+    </div>
+  </div>
+  <div class="accordion-item">
+    <h2 class="accordion-header">
+      <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#plusTwo" aria-expanded="false" aria-controls="plusTwo">
+        可以免費用於商業專案嗎？
+      </button>
+    </h2>
+    <div id="plusTwo" class="accordion-collapse collapse" data-bs-parent="#accordionPlus">
+      <div class="accordion-body">可以，授權方式為 MIT License。</div>
+    </div>
+  </div>
+</div>
+<style>
+  .accordion-plus-minus .accordion-button::after {
+    --pm-icon: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3e%3cpath d='M8 2a.75.75 0 0 1 .75.75v4.5h4.5a.75.75 0 0 1 0 1.5h-4.5v4.5a.75.75 0 0 1-1.5 0v-4.5h-4.5a.75.75 0 0 1 0-1.5h4.5v-4.5A.75.75 0 0 1 8 2z'/%3e%3c/svg%3e");
+    background-image: none;
+    background-color: currentcolor;
+    mask: var(--pm-icon) center / 1rem no-repeat;
+  }
+  .accordion-plus-minus .accordion-button:not(.collapsed)::after {
+    --pm-icon: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3e%3cpath d='M2 8a.75.75 0 0 1 .75-.75h10.5a.75.75 0 0 1 0 1.5H2.75A.75.75 0 0 1 2 8z'/%3e%3c/svg%3e");
+    transform: none;
+  }
+</style>
+`
+
+<Example title="使用加號和減號圖示" code={plusMinus} js />
+
+##### 使用 CSS 自訂屬性調整外觀
+
+手風琴會從 `--bs-accordion-*` 自訂屬性讀取顏色和間距。因此，只要在額外的修飾類別中加入幾行 CSS，就能調整樣式，不必重新編譯 Sass。例如，讓展開中的項目使用主題色：
+
+~~~css
+.accordion-primary {
+  --bs-accordion-active-bg: var(--bs-primary-bg-subtle);
+  --bs-accordion-active-color: var(--bs-primary-text-emphasis);
+  --bs-accordion-btn-focus-box-shadow: 0 0 0 .25rem rgba(var(--bs-primary-rgb), .25);
+}
+~~~
+
+預設值已經會配合 AdminLTE 色彩模式。當頁面設定 `data-bs-theme="dark"` 時，手風琴也會跟著切換。
+
+##### 無障礙使用
+
+- 請把 `<button>` 放在標題元素中，並依照頁面標題層級選擇標題大小：獨立頁面可使用 `h2`；如果卡片標題已使用 `h3`，卡片內的手風琴標題可使用 `h4`。
+- `aria-expanded` 必須符合初始狀態（帶有 `.show` 的面板應設定為 `true`），而 `aria-controls` 必須指向面板的 `id`。面板開啟或關閉時，Bootstrap 會自動更新這兩個屬性。
+- 同一頁面上的每組手風琴，其面板 `id` 和 `data-bs-parent` 容器都必須使用不同名稱。
+- 不要把完成工作所必需閱讀的內容（例如必填欄位）藏在預設收合的面板中。
+
+##### 從 AdminLTE 3 升級
+
+AdminLTE 3 使用 Bootstrap 4，當時沒有內建手風琴元件。示範頁是使用卡片和 collapse 外掛自行組合：
+
+~~~html
+<div id="accordion">
+  <div class="card card-primary">
+    <div class="card-header">
+      <h4 class="card-title w-100">
+        <a class="d-block w-100" data-toggle="collapse" href="#collapseOne">項目 1</a>
+      </h4>
+    </div>
+    <div id="collapseOne" class="collapse show" data-parent="#accordion">
+      <div class="card-body">…</div>
+    </div>
+  </div>
+</div>
+~~~
+
+升級時，可以改用上方的 `.accordion` 結構；也可以保留卡片，只把屬性名稱更新：`data-toggle` 改為 `data-bs-toggle`，`data-parent` 改為 `data-bs-parent`。用來切換面板的連結也建議改成 `<button type="button">`，這樣不必額外設定就能支援鍵盤操作。
