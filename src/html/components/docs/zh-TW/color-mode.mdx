@@ -1,0 +1,124 @@
+AdminLTE 開箱即支援 Bootstrap 5.3 色彩模式：淺色、深色與自動模式。從 4.1 版開始，切換功能已經內建在 `adminlte.js` 的 **ColorMode** 模組中，不需要再把額外的切換程式碼複製到每個頁面。
+
+##### 運作方式
+
+- 使用者選擇的模式會儲存在 `localStorage`，鍵名為 `lte-theme`。
+- `auto` 會跟隨作業系統的 `prefers-color-scheme` 設定；當系統偏好改變時，畫面也會即時更新。
+- 最終模式會套用到 `<html>` 的 `data-bs-theme="light|dark"` 屬性，因此 Bootstrap 和 AdminLTE 元件都會自動調整。
+
+系統會依照以下順序決定要使用哪一種模式：
+
+1. **使用者儲存的選擇** — `localStorage.lte-theme`。使用者在這台裝置上親自點選的設定，優先權最高。
+2. **頁面宣告的主題** — HTML 的 `data-bs-theme` 屬性。可用來呈現伺服器依照使用者帳戶或 Cookie 設定的偏好。
+3. **作業系統偏好** — `prefers-color-scheme`。只有前兩項都沒有明確設定時，才會即時跟隨系統。
+
+模組只接受 `light`、`dark` 和 `auto`。如果 `data-bs-theme` 使用自訂主題名稱，ColorMode 無法判斷它是哪一種模式，會忽略該值。請參考下方的「停用 ColorMode」。
+
+##### HTML 標記
+
+你可以在任何位置加入帶有 `data-bs-theme-value` 的切換按鈕，模組會自動綁定。選用的 `data-lte-theme-icon` 元素可以顯示目前模式：
+
+```html
+<li class="nav-item dropdown">
+  <a class="nav-link" href="#" id="bd-theme" aria-label="切換色彩模式" data-bs-toggle="dropdown" aria-expanded="false">
+    <i class="bi bi-sun-fill" data-lte-theme-icon="light"></i>
+    <i class="bi bi-moon-fill d-none" data-lte-theme-icon="dark"></i>
+    <i class="bi bi-circle-half d-none" data-lte-theme-icon="auto"></i>
+  </a>
+  <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="bd-theme">
+    <li>
+      <button type="button" class="dropdown-item d-flex align-items-center" data-bs-theme-value="light" aria-pressed="false">
+        <i class="bi bi-sun-fill me-2"></i>淺色
+        <i class="bi bi-check-lg ms-auto d-none"></i>
+      </button>
+    </li>
+    <li>
+      <button type="button" class="dropdown-item d-flex align-items-center" data-bs-theme-value="dark" aria-pressed="false">
+        <i class="bi bi-moon-fill me-2"></i>深色
+        <i class="bi bi-check-lg ms-auto d-none"></i>
+      </button>
+    </li>
+    <li>
+      <button type="button" class="dropdown-item d-flex align-items-center active" data-bs-theme-value="auto" aria-pressed="true">
+        <i class="bi bi-circle-half me-2"></i>自動
+        <i class="bi bi-check-lg ms-auto d-none"></i>
+      </button>
+    </li>
+  </ul>
+</li>
+```
+
+模組會自動同步每個 `[data-bs-theme-value]` 按鈕的 `active` 類別、`aria-pressed` 狀態，以及 `.bi-check-lg` 勾選圖示。
+
+##### JavaScript API
+
+```js
+import { ColorMode } from "admin-lte"
+
+const colorMode = new ColorMode()
+
+colorMode.getPreferredTheme() // "light" | "dark" | "auto" — 目前有效的選擇
+colorMode.getStoredTheme()    // 使用者儲存的選擇，或 null
+colorMode.getMarkupTheme()    // HTML <html> 宣告的主題，或 null
+colorMode.setTheme("dark")    // 套用、儲存，並同步切換按鈕
+
+// 監聽模式變更（事件會在 document 上觸發）
+document.addEventListener("changed.lte.color-mode", (event) => {
+  console.log(event.detail.theme)    // 使用者選擇的模式
+  console.log(event.detail.resolved) // 實際套用的模式："light" 或 "dark"
+})
+```
+
+##### 避免頁面先閃爍錯誤的主題
+
+ColorMode 會在 DOM 準備完成後執行。因此，頁面也應該在第一次繪製之前，先用一小段內嵌程式碼套用已儲存的主題。這是唯一必須留在 `<head>` 內的程式碼：
+
+```html
+<script>
+  (() => {
+    "use strict"
+    const root = document.documentElement
+    if (root.getAttribute("data-lte-color-mode") === "off") return
+    let stored = null
+    try { stored = localStorage.getItem("lte-theme") } catch {}
+    const authored = root.getAttribute("data-bs-theme")
+    let resolved = "light"
+    if (stored === "dark" || stored === "light") resolved = stored
+    else if (authored === "dark" || authored === "light") resolved = authored
+    else if (matchMedia("(prefers-color-scheme: dark)").matches) resolved = "dark"
+    root.setAttribute("data-bs-theme", resolved)
+    root.style.colorScheme = resolved
+    if (resolved !== authored) root.setAttribute("data-lte-theme-resolved", "")
+  })()
+</script>
+```
+
+這段程式碼採用與模組相同的優先順序，因此不會在畫面繪製前覆蓋伺服器已經設定的主題。最後一行也很重要：它會標記由程式自行判斷的值，讓模組知道這不是頁面原本宣告的主題，之後才能繼續跟隨作業系統偏好。
+
+##### 由伺服器設定主題
+
+如果你在伺服器端儲存每位使用者的偏好，可以直接把主題寫在 `<html>` 上。模組載入時會保留這個設定：
+
+```html
+<html lang="zh-TW" data-bs-theme="dark">
+```
+
+這個值只是預設值。使用者一旦點選切換按鈕，自己的選擇就會儲存下來，並在這台裝置上優先使用。若要重新採用伺服器設定，請清除 `localStorage` 中的 `lte-theme`。
+
+##### 停用 ColorMode
+
+如果應用程式使用自己的主題系統，例如自訂 Bootstrap 主題或自行製作的切換器，可以完全停用 ColorMode：
+
+```html
+<html lang="zh-TW" data-lte-color-mode="off">
+```
+
+停用後，ColorMode 不會在載入時、使用者點擊切換按鈕時，或作業系統偏好改變時寫入 `data-bs-theme`。上方的內嵌程式碼也會遵守這個設定，因此你的主題完全由自己的程式控制。
+
+##### 不同區域使用不同色彩模式
+
+`data-bs-theme` 不只可以放在 `<html>`，也能放在任何元素上。例如，整個頁面使用淺色，但側邊欄固定使用深色：
+
+```html
+<aside class="app-sidebar" data-bs-theme="dark">...</aside>
+```
