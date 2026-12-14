@@ -1,0 +1,198 @@
+import Example from "@components/docs/_example.astro"
+
+Toast（提示訊息）是一種小型訊息：出現幾秒鐘後就會消失，例如「已儲存」、「匯出已開始」或「連線中斷」。AdminLTE 4 使用 Bootstrap 5 的 Toast，另外增加 `.toast-{color}` 類別，讓標題、邊框和內容區都能使用主題色彩，並同時支援淺色和深色模式。與 AdminLTE 3 不同，AdminLTE 4 沒有自己的 Toast 外掛。JavaScript 使用 Bootstrap 提供的功能，需要由你自行呼叫。完整選項請參考 [Bootstrap Toast 文件](https://getbootstrap.com/docs/5.3/components/toasts/)。
+
+##### 基本範例
+
+Toast 預設是隱藏的，加入 `.show` 類別後才會顯示。以下範例先加上 `.show`，讓你可以直接看到效果；下一節會示範如何透過按鈕顯示。
+
+export const basic = `
+<div class="toast show" role="alert" aria-live="assertive" aria-atomic="true">
+  <div class="toast-header">
+    <i class="bi bi-bell-fill me-2" aria-hidden="true"></i>
+    <strong class="me-auto">AdminLTE</strong>
+    <small class="text-body-secondary">11 分鐘前</small>
+    <button type="button" class="btn-close" data-bs-dismiss="toast" aria-label="關閉"></button>
+  </div>
+  <div class="toast-body">你的報告已準備好，可以下載。</div>
+</div>
+`
+
+<Example title="提示訊息" code={basic} js />
+
+##### 色彩
+
+在 `.toast` 旁邊加入 `.toast-{color}`，可使用 `primary`、`secondary`、`success`、`info`、`warning`、`danger`、`light` 或 `dark`。標題會使用主題色，內容區會使用較淡的背景，關閉按鈕也會自動切換成白色或深色，確保在標題上容易看清楚。
+
+export const colours = `
+<div class="d-flex flex-column gap-2 align-items-start">
+  <div class="toast toast-success show" role="alert" aria-live="assertive" aria-atomic="true">
+    <div class="toast-header">
+      <strong class="me-auto">已儲存</strong>
+      <button type="button" class="btn-close" data-bs-dismiss="toast" aria-label="關閉"></button>
+    </div>
+    <div class="toast-body">你的變更已成功儲存。</div>
+  </div>
+  <div class="toast toast-warning show" role="alert" aria-live="assertive" aria-atomic="true">
+    <div class="toast-header">
+      <strong class="me-auto">儲存空間即將用滿</strong>
+      <button type="button" class="btn-close" data-bs-dismiss="toast" aria-label="關閉"></button>
+    </div>
+    <div class="toast-body">目前已使用方案容量的 92%。</div>
+  </div>
+  <div class="toast toast-danger show" role="alert" aria-live="assertive" aria-atomic="true">
+    <div class="toast-header">
+      <strong class="me-auto">上傳失敗</strong>
+      <button type="button" class="btn-close" data-bs-dismiss="toast" aria-label="關閉"></button>
+    </div>
+    <div class="toast-body">檔案大小超過 20 MB。</div>
+  </div>
+  <div class="toast toast-info show" role="status" aria-live="polite" aria-atomic="true">
+    <div class="toast-header">
+      <strong class="me-auto">同步已開始</strong>
+      <button type="button" class="btn-close" data-bs-dismiss="toast" aria-label="關閉"></button>
+    </div>
+    <div class="toast-body">完成後我們會通知你。</div>
+  </div>
+</div>
+`
+
+<Example title="不同色彩的提示訊息" code={colours} js />
+
+每種主題色都有對應的 `.toast-{color}`，並設定以下 CSS 自訂屬性：`--bs-toast-header-bg`、`--bs-toast-header-color`、`--bs-toast-header-border-color`、`--bs-toast-border-color` 和 `--bs-toast-bg`（使用該色彩的 `-bg-subtle` 值）。如果要使用主題中沒有的顏色，可以在自己的類別設定相同屬性：
+
+~~~css
+.toast-brand {
+  --bs-toast-header-bg: #6f42c1;
+  --bs-toast-header-color: #fff;
+  --bs-toast-header-border-color: #6f42c1;
+  --bs-toast-border-color: #6f42c1;
+}
+~~~
+
+##### 按下按鈕後顯示提示訊息
+
+Bootstrap 不會自動顯示 Toast，也沒有 `data-bs-toggle="toast"` 這個屬性。（AdminLTE 示範頁使用這個屬性搭配自己的小型腳本；以下範例會直接示範點擊事件。）請建立 `bootstrap.Toast`，再呼叫 `show()`：
+
+export const trigger = `
+<button type="button" class="btn btn-primary" id="showToast">顯示提示訊息</button>
+
+<div class="toast-container position-static mt-3">
+  <div id="demoToast" class="toast toast-success" role="alert" aria-live="assertive" aria-atomic="true" data-bs-delay="4000">
+    <div class="toast-header">
+      <strong class="me-auto">已儲存</strong>
+      <button type="button" class="btn-close" data-bs-dismiss="toast" aria-label="關閉"></button>
+    </div>
+    <div class="toast-body">你的變更已成功儲存。</div>
+  </div>
+</div>
+
+<script>
+  document.getElementById('showToast').addEventListener('click', () => {
+    bootstrap.Toast.getOrCreateInstance(document.getElementById('demoToast')).show()
+  })
+</script>
+`
+
+<Example title="透過按鈕顯示提示訊息" code={trigger} js minHeight={190} />
+
+這裡使用 `position-static`，讓提示訊息出現在範例區塊內。實際應用時，通常會把它固定在視窗角落，下一節會介紹做法。
+
+##### 在畫面角落堆疊提示訊息
+
+`.toast-container` 使用 `position: absolute`，並設定 `max-width: 100%`，負責在容器內排列多個提示訊息。加入 Bootstrap 的定位工具類別，就能把容器固定在視窗角落：
+
+~~~html
+<div class="toast-container position-fixed top-0 end-0 p-3">
+  <!-- 在這裡放置提示訊息 -->
+</div>
+~~~
+
+| 位置 | 類別 |
+|---|---|
+| 右上角 | `position-fixed top-0 end-0 p-3` |
+| 左上角 | `position-fixed top-0 start-0 p-3` |
+| 右下角 | `position-fixed bottom-0 end-0 p-3` |
+| 左下角 | `position-fixed bottom-0 start-0 p-3` |
+| 上方中央 | `position-fixed top-0 start-50 translate-middle-x p-3` |
+
+`start` 和 `end` 會依照頁面方向調整，因此在 RTL（由右至左）模式中也會自動鏡像。容器會顯示在側邊欄和導覽列上方（`--bs-toast-zindex` 為 1090）。容器設定了 `pointer-events: none`，所以提示訊息之間的空隙不會擋住底下頁面的點擊；提示訊息本身仍然可以點擊。
+
+##### 使用 JavaScript 動態建立提示訊息
+
+在頁面中保留一個容器，每次有新訊息時，就把新的 Toast 加入其中。請使用 `textContent` 建立文字，避免包含使用者輸入的訊息被當成 HTML 執行。提示訊息關閉後要移除元素，否則隱藏的 Toast 會一直留在頁面中：
+
+~~~html
+<div id="toast-area" class="toast-container position-fixed bottom-0 end-0 p-3"></div>
+~~~
+
+~~~js
+function showToast(title, message, type = "success") {
+  const toast = document.createElement("div")
+  toast.className = "toast toast-" + type
+  toast.setAttribute("role", "alert")
+  toast.setAttribute("aria-live", "assertive")
+  toast.setAttribute("aria-atomic", "true")
+
+  const header = document.createElement("div")
+  header.className = "toast-header"
+  const heading = document.createElement("strong")
+  heading.className = "me-auto"
+  heading.textContent = title
+  const close = document.createElement("button")
+  close.type = "button"
+  close.className = "btn-close"
+  close.dataset.bsDismiss = "toast"
+  close.setAttribute("aria-label", "關閉")
+  header.append(heading, close)
+
+  const body = document.createElement("div")
+  body.className = "toast-body"
+  body.textContent = message
+
+  toast.append(header, body)
+  document.getElementById("toast-area").append(toast)
+  toast.addEventListener("hidden.bs.toast", () => toast.remove())
+  new bootstrap.Toast(toast).show()
+}
+
+showToast("已儲存", "你的變更已成功儲存。")
+~~~
+
+##### 選項
+
+可以在 `.toast` 上使用 `data-bs-*` 屬性設定，也可以放在第二個參數中，例如：`new bootstrap.Toast(el, { delay: 8000 })`。
+
+| 選項 | 預設值 | 說明 |
+|---|---|---|
+| `animation` | `true` | 顯示和隱藏時使用淡入淡出效果。 |
+| `autohide` | `true` | 經過 `delay` 時間後自動隱藏。 |
+| `delay` | `5000` | 自動隱藏前等待的毫秒數。 |
+
+方法包括：`show()`、`hide()`、`isShown()`、`dispose()`，以及靜態方法 `getInstance(el)` 和 `getOrCreateInstance(el)`。Toast 上會觸發以下事件：`show.bs.toast`、`shown.bs.toast`、`hide.bs.toast` 和 `hidden.bs.toast`。滑鼠移到 Toast 上，或使用鍵盤焦點進入 Toast 時，計時器會暫停。
+
+##### 無障礙使用
+
+- 緊急訊息（例如錯誤）請使用 `role="alert"` 和 `aria-live="assertive"`；一般訊息請使用 `role="status"` 和 `aria-live="polite"`。兩種情況都要加上 `aria-atomic="true"`。即時訊息區域應在 Toast 顯示前就存在於頁面中；Bootstrap 的範例也是先建立容器，再把 Toast 加進去。
+- 自動在五秒後消失的訊息，可能會在部分訪客讀完之前就消失。付款失敗等重要訊息不要只用 Toast，應保留在頁面上或改用[警示訊息](alerts.html)，也可以設定 `data-bs-autohide="false"`，讓訪客自行關閉。
+- 一定要提供關閉按鈕，並設定 `aria-label="關閉"`。
+- 不要一次堆疊太多訊息，因為每個訊息都會被輔助工具讀出。
+- 不要只靠顏色傳達結果。請像範例一樣，在標題或內容開頭直接寫出結果。
+
+##### 從 AdminLTE 3 升級
+
+AdminLTE 3 的 `Toasts` 外掛是 jQuery 函式，會自動幫你建立 HTML。AdminLTE 4 沒有直接替代品，請改用上方的 Bootstrap Toast 和輔助函式。
+
+| AdminLTE 3 | AdminLTE 4 |
+|---|---|
+| `$(document).Toasts('create', { … })` | 使用上方的 `showToast()`，或自行建立 HTML，再呼叫 `new bootstrap.Toast(el).show()` |
+| `position: 'topRight'` 和 `.toasts-top-right` 容器 | 使用 `.toast-container`，並設定 `position-fixed top-0 end-0 p-3` |
+| `fixed: true` | 在容器上使用 `position-fixed` |
+| `autohide` 預設為 `false`；`delay` 預設為 1000 | `autohide` 預設為 **`true`**；`delay` 預設為 **5000**。如果舊專案依賴原本的預設值，請明確設定兩者。 |
+| `autoremove: true` | 如上方範例，在 `hidden.bs.toast` 事件中移除元素 |
+| `fade` | `animation` |
+| `title`、`subtitle`、`body`、`icon`、`image` | 使用 `.toast-header` 和 `.toast-body` HTML 結構 |
+| `class: 'bg-success'` | 在 `.toast` 上使用 `toast-success` |
+| 在 `body` 上觸發的 `init`、`created` 和 `removed` 事件（`.lte.toasts`） | 在 Toast 上使用 Bootstrap 的 `show`、`shown`、`hide` 和 `hidden` 事件（`.bs.toast`） |
+
+舊版的 `.toast.bg-{color}` 上色方式已移除。請把 `bg-success` 等類別改成 `toast-success`。
