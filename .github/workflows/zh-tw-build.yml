@@ -31,6 +31,8 @@ jobs:
             test -s "dist/zh-TW/docs/$page.html"
             grep -q '<html lang="zh-TW">' "dist/zh-TW/docs/$page.html"
           done
+          test -s "dist/zh-TW/docs/javascript/card-widget.html"
+          grep -q '<html lang="zh-TW">' "dist/zh-TW/docs/javascript/card-widget.html"
           test -s "dist/zh-TW/docs/javascript/accessibility.html"
           grep -q '<html lang="zh-TW">' "dist/zh-TW/docs/javascript/accessibility.html"
           test -s "dist/zh-TW/docs/javascript/layout.html"
