@@ -1,0 +1,234 @@
+AdminLTE 4 是靜態 HTML、CSS 和 JavaScript 範本，部署方式並不複雜。不過，有幾個選擇會明顯影響頁面大小、互動速度，以及 CDN 的可靠性。本頁整理部署時最值得注意的事項。
+
+##### 要部署哪些檔案？
+
+可部署的內容是 dist/ 資料夾，以及你自己的 HTML 或伺服器端範本：
+
+~~~text
+dist/
+├── css/                ← 樣式表（LTR + RTL、開發版 + 壓縮版）
+│   ├── adminlte.css
+│   ├── adminlte.min.css
+│   ├── adminlte.rtl.css
+│   └── adminlte.rtl.min.css
+├── js/                 ← JavaScript 套件（開發版 + 壓縮版）
+│   ├── adminlte.js
+│   └── adminlte.min.js
+└── assets/             ← 示範圖片與字型（請換成自己的資源）
+~~~
+
+如果你要把 AdminLTE 嵌入自己的應用程式，就不需要部署 src/、node_modules/ 或示範用 HTML。
+
+##### 正式環境一律使用 .min 壓縮檔
+
+壓縮版會移除空白並縮短識別名稱，功能與原始檔相同。adminlte.css 大約可減少 15–20%；adminlte.js 經 gzip 後可減少約 30%。未壓縮檔較適合開發時閱讀程式碼和除錯，正式網站不要提供給訪客。
+
+| 資源 | 開發環境 | 正式環境 |
+|---|---|---|
+| 樣式表 | dist/css/adminlte.css | **dist/css/adminlte.min.css** |
+| JavaScript | dist/js/adminlte.js | **dist/js/adminlte.min.js** |
+| RTL 樣式表 | dist/css/adminlte.rtl.css | **dist/css/adminlte.rtl.min.css** |
+| Select2 主題（選用） | dist/css/adminlte-select2.css | **dist/css/adminlte-select2.min.css** |
+
+adminlte-select2.css 是選用資源，只有應用程式使用 [Select2](integrations.html#select2-compatibility-theme) 時才需要。它不包含在 adminlte.css 中。adminlte-docs.css 只用於文件頁面，不要部署到正式網站。
+
+##### 在 CDN 或伺服器端啟用壓縮
+
+請確認 Web 伺服器或 CDN 會對相關內容啟用 gzip 或 brotli 壓縮：
+
+~~~nginx
+# nginx
+gzip on;
+gzip_types text/css application/javascript text/html image/svg+xml;
+gzip_comp_level 6;
+~~~
+
+~~~apache
+# Apache
+AddOutputFilterByType DEFLATE text/css application/javascript text/html image/svg+xml
+~~~
+
+Cloudflare、Vercel、Netlify 和大多數代管服務會自動處理。你可以執行以下指令確認：
+
+~~~bash
+curl -I -H "Accept-Encoding: gzip" your-page-url
+~~~
+
+檢查回應中是否有 content-encoding: gzip。
+
+##### 快取標頭
+
+只有透過打包工具設定後，dist 產物才會在檔名中加入內容雜湊。AdminLTE 本身使用固定檔名。常見做法有兩種：
+
+**做法一：短時間快取 + 版本查詢字串。** 簡單，不需要建置流程：
+
+~~~html
+<link rel="stylesheet" href="/dist/css/adminlte.min.css?v=4.10.5" />
+<script src="/dist/js/adminlte.min.js?v=4.10.5"></script>
+~~~
+
+在伺服器設定 Cache-Control: public, max-age=86400（一天）。每次發布新版本時更新 ?v=，即可讓瀏覽器重新下載。
+
+**做法二：帶指紋的檔名。** 適合正式產品，需要打包工具：
+
+讓打包工具輸出 adminlte.[hash].min.css，並在 HTML 中引用該雜湊檔名。設定 Cache-Control: public, max-age=31536000, immutable（一年）。Vite、Webpack 和 Rollup 在透過匯入方式使用 AdminLTE 時，都能採用這種做法。
+
+##### CDN 完整性雜湊（SRI）
+
+如果從 jsDelivr 或 unpkg 等公開 CDN 載入 AdminLTE，請加入 Subresource Integrity（SRI）雜湊。這樣即使 CDN 被入侵，也能避免它悄悄提供被竄改的 JavaScript：
+
+~~~html
+<link
+  rel="stylesheet"
+  href="https://cdn.jsdelivr.net/npm/admin-lte@4.10.5/dist/css/adminlte.min.css"
+  integrity="sha384-PASTE_THE_HASH_HERE"
+  crossorigin="anonymous"
+/>
+~~~
+
+你可以在 [jsDelivr 檔案詳細頁](https://www.jsdelivr.com/package/npm/admin-lte) 找到雜湊：點選檔案並複製「SRI」欄位。Bootstrap、Popper、OverlayScrollbars 和 Bootstrap Icons 也應採用相同方式。
+
+如果資源放在自己的伺服器，可以自行產生雜湊：
+
+~~~bash
+openssl dgst -sha384 -binary dist/css/adminlte.min.css | openssl base64 -A
+~~~
+
+##### 載入順序很重要
+
+請依照正確順序載入程式，否則某些功能可能不會正常運作：
+
+~~~html
+<head>
+  <!-- 1. Bootstrap Icons（字型 CSS），先載入才能正確顯示圖示 -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.2/font/bootstrap-icons.min.css" />
+
+  <!-- 2. OverlayScrollbars（選用，用於側邊欄捲動） -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/overlayscrollbars@2.17.1/styles/overlayscrollbars.min.css" />
+
+  <!-- 3. AdminLTE，內部已透過匯入包含 Bootstrap CSS -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/admin-lte@4.10.5/dist/css/adminlte.min.css" />
+</head>
+
+<body>
+  …
+
+  <!-- 程式碼放在 body 最後 -->
+  <!-- 4. Popper（Bootstrap 下拉選單、工具提示、彈出提示的依賴） -->
+  <script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.11.8/dist/umd/popper.min.js"></script>
+
+  <!-- 5. Bootstrap -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/js/bootstrap.min.js"></script>
+
+  <!-- 6. OverlayScrollbars -->
+  <script src="https://cdn.jsdelivr.net/npm/overlayscrollbars@2.17.1/browser/overlayscrollbars.browser.es6.min.js"></script>
+
+  <!-- 7. AdminLTE，必須在 Bootstrap 之後載入 -->
+  <script src="https://cdn.jsdelivr.net/npm/admin-lte@4.10.5/dist/js/adminlte.min.js"></script>
+</body>
+~~~
+
+##### 使用 defer 還是 async？
+
+AdminLTE 套件會等待 DOMContentLoaded 事件，再初始化自己的 data API，因此使用 defer 是安全且建議的：
+
+~~~html
+<script defer src="/dist/js/adminlte.min.js"></script>
+~~~
+
+不要使用 async。因為它可能在 Bootstrap、Popper 等相依套件尚未載入完成前就執行，也可能在 HTML 元素尚未建立時就註冊事件。
+
+##### 關鍵 CSS（Critical CSS）
+
+如果希望首次畫面在一秒內顯示，可以先將首屏會用到的樣式（頁首、品牌區和第一個可見內容）直接放進 HTML，再非同步載入其餘 adminlte.min.css：
+
+~~~html
+<style>/* 從 /dashboard 頁面擷取的關鍵 CSS */</style>
+
+<link
+  rel="preload"
+  as="style"
+  href="/dist/css/adminlte.min.css"
+  onload="this.onload=null;this.rel='stylesheet'"
+/>
+<noscript><link rel="stylesheet" href="/dist/css/adminlte.min.css" /></noscript>
+~~~
+
+可以把 Critters 或 Penthouse 等工具加入建置流程，自動擷取關鍵 CSS。若是登入後才能使用的管理後台，首次載入速度通常沒有行銷網站那麼重要，這一步往往不值得增加複雜度。
+
+##### 預先載入重要資源
+
+在瀏覽器從 HTML 發現資源之前，先告訴它哪些資源很重要：
+
+~~~html
+<link rel="preload" as="style" href="/dist/css/adminlte.min.css" />
+<link rel="preload" as="font" href="/fonts/source-sans-3.woff2" type="font/woff2" crossorigin />
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+~~~
+
+只預先載入每個頁面都會使用的資源。若在共用版面預先載入特定路由才會用到的資源，反而會浪費頻寬。
+
+##### 延遲載入子頁面
+
+如果儀表板有很多路由，而且每個路由都由伺服器輸出 HTML，建議依頁面載入 CSS，而不是把所有樣式塞進一個超大型檔案。AdminLTE 核心 CSS 經 gzip 後約 44 KB，但圖表、行事曆和表格等頁面專用樣式會逐漸增加體積，只在需要的頁面載入即可。
+
+如果是 SPA（單頁應用程式），可將較大的整合套件拆成獨立程式碼區塊：
+
+~~~js
+// 不要把整個行事曆應用程式放進主要程式區塊
+const Calendar = () => import("./Calendar.vue")
+~~~
+
+##### 套件大小預算
+
+目前發布的 dist 產物經 gzip 後，大約如下：
+
+| 資源 | 壓縮後大小（gzip） |
+|---|---|
+| adminlte.min.css | 約 40 KB |
+| adminlte.rtl.min.css | 約 40 KB |
+| adminlte.min.js | 約 5 KB |
+
+首次載入整個頁面（HTML + Bootstrap + AdminLTE + Bootstrap Icons + Popper + OverlayScrollbars），若透過 CDN 載入，gzip 後約 180 KB。CI 建置會執行 Bundlewatch 檢查；任何資源超過預算時，檢查就會失敗。
+
+##### Service Worker 與離線支援
+
+AdminLTE 只是靜態檔案，不需要修改就能由 Service Worker 快取。以下是最簡單的 Workbox 設定：
+
+~~~js
+import { precacheAndRoute } from "workbox-precaching"
+
+precacheAndRoute([
+  { url: "/dist/css/adminlte.min.css", revision: "4.10.5" },
+  { url: "/dist/js/adminlte.min.js", revision: "4.10.5" },
+  // ...你自己的頁面
+])
+~~~
+
+##### 部署前移除只供開發使用的檔案
+
+如果直接部署 demo 的 dist/ 資料夾，請在上傳前排除以下檔案：
+
+- *.map：Source Map，可能讓任何開啟開發者工具的人看到原始碼。
+- **/html/：Astro 中間建置產物（如果存在）。
+- **/.astro/：Astro 快取資料夾。
+
+使用 rclone 或 rsync 時可以這樣做：
+
+~~~bash
+rsync -avz --delete \
+  --exclude='*.map' \
+  --exclude='html/' \
+  --exclude='.astro/' \
+  dist/ user@server:/var/www/your-app/
+~~~
+
+##### Cloudflare 快取提醒
+
+Cloudflare 的預設 Browser Cache TTL 是 4 小時。如果發布新版本後，希望使用者立即看到更新，可以在 Cloudflare 控制台或 API 清除受影響的路徑。否則，仍使用快取頁面的訪客，可能要等最多四小時才會取得新 CSS 和 JavaScript。
+
+##### 接下來可以閱讀
+
+- [自訂設定](customization.html)：部署前調整色彩、側邊欄寬度和斷點。
+- [推薦整合套件](integrations.html)：為 AdminLTE 沒有內建的功能挑選輕量套件。
+- [無障礙設計](javascript/accessibility.html)：確認正式環境仍符合無障礙要求。
