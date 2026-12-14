@@ -1,0 +1,161 @@
+每個 AdminLTE 頁面都遵循相同的結構藍圖：一個外層容器，裡面放置頁首、側邊欄、主要內容區，以及可選的頁尾。了解這四個區域的 CSS 類別，就能更順利地使用框架，不必一直和版面設定搏鬥。
+
+##### 四個主要區域
+
+~~~text
+┌──────────────────────────────────────────┐
+│  .app-wrapper                            │
+│  ┌────────────────────────────────────┐  │
+│  │  .app-header                       │  │ ← 頂端導覽列
+│  ├──────────┬─────────────────────────┤  │
+│  │          │                         │  │
+│  │  .app-   │   .app-main             │  │ ← 頁面內容
+│  │ sidebar  │                         │  │
+│  │          │                         │  │
+│  ├──────────┴─────────────────────────┤  │
+│  │  .app-footer（選用）               │  │
+│  └────────────────────────────────────┘  │
+└──────────────────────────────────────────┘
+~~~
+
+外層容器使用 CSS Grid，四個子元素則分別對應網格區域。使用時不必深入理解 Grid 原理，只要依照範例放置標記即可。
+
+##### 最精簡的 HTML
+
+~~~html
+<body class="layout-fixed sidebar-expand-lg bg-body-tertiary">
+  <div class="app-wrapper">
+    <nav class="app-header navbar navbar-expand bg-body">…</nav>
+    <aside class="app-sidebar bg-body-secondary shadow" data-bs-theme="dark">…</aside>
+    <main class="app-main">…</main>
+    <footer class="app-footer">…</footer>
+  </div>
+</body>
+~~~
+
+.app-wrapper 內部的元素順序不重要，Grid 會依照各元素的類別安排位置。你可以選擇最容易閱讀的 HTML 順序。
+
+##### 區域說明
+
+###### .app-wrapper
+
+最外層容器。它定義 Grid 版型，用來安排頁首、側邊欄、主要內容和頁尾。這個容器應直接放在 body 裡面。
+
+你可以在這裡（或上層任何元素）加入 .compact-mode，縮小整個版面的內距。這對資料密集的儀表板很有幫助。
+
+###### .app-header
+
+頁面頂端的導覽列。視覺樣式通常使用 Bootstrap 的 navbar 類別（navbar navbar-expand bg-body）。側邊欄切換按鈕也放在這裡，並透過 data-lte-toggle="sidebar" 啟用：
+
+~~~html
+<a class="nav-link" data-lte-toggle="sidebar" href="#" role="button">
+  <i class="bi bi-list"></i>
+</a>
+~~~
+
+預設情況下，頁首會隨頁面一起捲動。若要固定在頂端，請在 body 加入 .fixed-header。
+
+###### .app-sidebar
+
+側邊導覽區。裡面通常包含兩個子元素：.sidebar-brand（Logo／應用程式名稱）和 .sidebar-wrapper（可捲動的導覽區）。
+
+~~~html
+<aside class="app-sidebar bg-body-secondary shadow" data-bs-theme="dark">
+  <div class="sidebar-brand">
+    <a href="/" class="brand-link">
+      <span class="brand-text fw-light">My Dashboard</span>
+    </a>
+  </div>
+  <div class="sidebar-wrapper">
+    <nav class="mt-2" aria-label="主要導覽">
+      <ul class="nav sidebar-menu flex-column" data-lte-toggle="treeview">
+        <!-- 導覽項目 -->
+      </ul>
+    </nav>
+  </div>
+</aside>
+~~~
+
+側邊欄上的 data-bs-theme="dark"，會產生示範頁中的「淺色頁面搭配深色側邊欄」效果。移除這個屬性，就會使用淺色側邊欄。
+
+###### .app-main
+
+頁面主要內容區。通常包含兩個子區域：
+
+~~~html
+<main class="app-main">
+  <div class="app-content-header">
+    <!-- 頁面標題與麵包屑導覽 -->
+  </div>
+  <div class="app-content">
+    <!-- 頁面本文、卡片、表格、圖表等 -->
+  </div>
+</main>
+~~~
+
+.app-content-header 是標題區，通常在同一列放置 h3 標題和麵包屑導覽。.app-content 則放置標題區以下的所有內容。這兩個區域都建議使用 .container-fluid（或限制最大寬度時使用 .container）包住內部元素。
+
+###### .app-footer（選用）
+
+放在外層容器底部的頁尾區：
+
+~~~html
+<footer class="app-footer">
+  <div class="float-end d-none d-sm-inline">Version 4.10.5</div>
+  <strong>&copy; 2026 Your Company</strong>
+</footer>
+~~~
+
+若要固定在視窗底部，請在 body 加入 .fixed-footer。
+
+##### body 層級的版面修飾類別
+
+版面行為大多由 body 上的類別控制，而不是由 .app-wrapper 控制。支援的修飾類別如下：
+
+| 類別 | 功能 |
+|---|---|
+| layout-fixed | 側邊欄使用自己的捲動區域，頁面主要由 .app-main 捲動 |
+| fixed-header | 將 .app-header 固定在頂端；從 v4.0.0 起，側邊欄也會一起固定 |
+| fixed-footer | 將 .app-footer 固定在底部 |
+| sidebar-expand-{sm,md,lg,xl,xxl} | 設定側邊欄從行動裝置的畫布外模式，切換成桌面內嵌模式的斷點。示範頁預設使用 lg |
+| sidebar-mini | 將側邊欄收合成只顯示圖示的迷你狀態 |
+| sidebar-mini sidebar-collapse | 頁面載入時就先將側邊欄收合成迷你狀態 |
+| sidebar-without-hover | 停用迷你側邊欄滑鼠移入時自動展開的行為 |
+| layout-rtl | 將版面鏡像翻轉，以支援由右至左語言（還需要 .rtl.css 和 dir="rtl"，請參閱[RTL 支援](rtl.html)） |
+
+這些類別可以一起使用。示範儀表板使用 class="layout-fixed sidebar-expand-lg bg-body-tertiary"，代表固定高度版面，並在 lg（至少 992px）斷點使用桌面側邊欄。
+
+###### 版面變化示範
+
+示範網站的 Layout 區段（/layout/*.html）提供十一種預先建好的組合：
+
+- [固定側邊欄](../layout/fixed-sidebar.html)、[固定頁首](../layout/fixed-header.html)、[固定頁尾](../layout/fixed-footer.html)、[全部固定](../layout/fixed-complete.html)
+- [非固定側邊欄](../layout/unfixed-sidebar.html)、[迷你側邊欄](../layout/sidebar-mini.html)、[收合側邊欄](../layout/collapsed-sidebar.html)、[收合且不自動展開](../layout/collapsed-sidebar-without-hover.html)
+- [自訂版面區域](../layout/layout-custom-area.html)、[Logo 切換](../layout/logo-switch.html)、[RTL 版面](../layout/layout-rtl.html)
+
+##### 響應式行為
+
+在 sidebar-expand-* 設定的斷點及以上，側邊欄會以內嵌方式顯示，與 .app-main 並排放在 Grid 中。低於這個斷點時，側邊欄會切換成畫布外模式，預設隱藏；使用者點擊漢堡選單按鈕後，側邊欄才會從左側滑入。
+
+行動裝置專用類別：
+
+| 類別 | 套用時機 | 效果 |
+|---|---|---|
+| sidebar-open | body；使用者主動開啟行動版側邊欄時 | 側邊欄滑入內容上方，並顯示遮罩 |
+| sidebar-collapse | body；使用者關閉行動版側邊欄時自動設定 | 隱藏側邊欄 |
+
+這些狀態由 [PushMenu 外掛](javascript/pushmenu.html)管理，不需要你自己撰寫。
+
+##### 常見錯誤
+
+- **忘記在 .app-content 裡使用 .container-fluid：** 內容會緊貼螢幕邊緣。請使用容器包住卡片和其他內容。
+- **把側邊欄切換按鈕放在 .app-header 外面：** 按鈕仍可能運作，但預期的樣式需要 navbar 上下文。
+- **混用 .app-* 和 .main-* 類別：** .main-* 是 AdminLTE 3 的命名方式，不要混合使用。請參閱[從 v3 升級](migration.html)。
+- **在 .app-main 內的元素使用 position: fixed：** layout-fixed 已經讓 .app-main 使用 overflow: auto，裡面的 position: fixed 子元素可能出現非預期行為。建議改用 sticky 定位。
+- **在自訂 CSS 中寫死側邊欄寬度：** 側邊欄寬度由 SCSS 變數 $lte-sidebar-width 控制。如果 JavaScript 需要取得實際寬度，請讀取已渲染的 .app-sidebar 元素之 computed width。
+
+##### 接下來可以閱讀
+
+- [版面參考](layout.html)：更細節的 CSS 類別及其功能。
+- [PushMenu 外掛](javascript/pushmenu.html)：側邊欄切換的實作方式。
+- [自訂外觀](customization.html)：如何調整側邊欄寬度、斷點和色彩。
