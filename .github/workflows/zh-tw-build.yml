@@ -31,7 +31,9 @@ jobs:
             test -s "dist/zh-TW/docs/$page.html"
             grep -q '<html lang="zh-TW">' "dist/zh-TW/docs/$page.html"
           done
-          test -s dist/zh-TW/docs/components/miscellaneous.html
+          for page in miscellaneous info-box small-box; do
+            test -s "dist/zh-TW/docs/components/$page.html"
+          done
       - name: Run project tests
         run: npm test
       - name: Upload generated HTML
