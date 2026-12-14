@@ -91,6 +91,12 @@ const rootPath = depth === 0 ? "./" : "../".repeat(depth)
                   <p>由右至左版面</p>
                 </a>
               </li>
+              <li class="nav-item">
+                <a href="how-to-contribute.html" class:list={["nav-link", page === "how-to-contribute" && "active"]}>
+                  <i class="nav-icon bi bi-git"></i>
+                  <p>如何貢獻</p>
+                </a>
+              </li>
               <li class="nav-header">其他文件</li>
               <li class="nav-item">
                 <a href={rootPath + "docs/layout.html"} class="nav-link">
