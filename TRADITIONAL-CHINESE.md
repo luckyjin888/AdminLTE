@@ -13,6 +13,7 @@
 - /zh-TW/docs/rtl.html：由右至左版面。
 - /zh-TW/docs/how-to-contribute.html：如何貢獻。
 - /zh-TW/docs/deployment.html：部署與效能。\n- /zh-TW/docs/migration.html：版本升級指南。\n- /zh-TW/docs/customization.html：自訂外觀。\n- /zh-TW/docs/layout-blueprint.html：版面結構藍圖。
+- /zh-TW/docs/recipes.html：實用範例。
 - /zh-TW/docs/components/miscellaneous.html：其他元件。
 - /zh-TW/docs/components/info-box.html：資訊方塊。
 - /zh-TW/docs/components/small-box.html：小型資訊方塊。
@@ -42,6 +43,6 @@
 
 ## 翻譯範圍與限制
 
-**目前尚未完成 AdminLTE 全站繁體中文化。** 官方原有 61 個示範頁和 42 個文件頁並未全部翻譯；目前完成的是上方列出的 1 個儀表板示範和 27 個文件主題。未列出的頁面仍是英文原版。
+**目前尚未完成 AdminLTE 全站繁體中文化。** 官方原有 61 個示範頁和 42 個文件頁並未全部翻譯；目前完成的是上方列出的 1 個儀表板示範和 28 個文件主題（包含 12 個一般文件主題及 16 個元件文件主題；仍須對照官方完整路由清單驗收）。未列出的頁面仍是英文原版。
 
 後續仍須逐頁翻譯頁面標題、導覽、正文、表格、表單、圖表標籤、錯誤提示及無障礙文字，並逐一驗證連結與互動。不可只靠共用字典或自動替換英文詞彙宣稱完成全站翻譯。
