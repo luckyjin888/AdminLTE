@@ -1,0 +1,148 @@
+AdminLTE 是 HTML 範本，使用它不需要先執行建置流程。本頁會帶你在約十分鐘內建立一個可運作的儀表板，不需要 npm、不需要建置管線，也不需要先學習 Astro。
+
+如果要把 AdminLTE 整合到正式專案，請先閱讀[安裝方式](introduction.html)，裡面介紹 npm、Composer 和從原始碼建置的方法。
+
+##### 1. 複製 CDN 程式碼
+
+建立新的 HTML 檔案，將以下標籤複製到 `<head>`。這些資源會從 jsDelivr 載入 AdminLTE、Bootstrap 5.3、Popper、OverlayScrollbars 和 Bootstrap Icons，不需要安裝。
+
+```html
+<!-- AdminLTE 4 + Bootstrap 5.3（CSS） -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.2/font/bootstrap-icons.min.css" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/overlayscrollbars@2.17.1/styles/overlayscrollbars.min.css" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/admin-lte@4.10.5/dist/css/adminlte.min.css" />
+```
+
+再把以下程式碼放在 `</body>` 前：
+
+```html
+<!-- Bootstrap + Popper + AdminLTE（JavaScript） -->
+<script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.11.8/dist/umd/popper.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/js/bootstrap.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/overlayscrollbars@2.17.1/browser/overlayscrollbars.browser.es6.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/admin-lte@4.10.5/dist/js/adminlte.min.js"></script>
+```
+
+##### 2. 最精簡可用的版面
+
+這是仍然保有 AdminLTE 風格的最小頁面：包含頁首、可收合的側邊欄，以及主要內容區。把它放在前面的 CSS 和 JavaScript 標籤之間：
+
+```html
+<body class="layout-fixed sidebar-expand-lg bg-body-tertiary">
+  <div class="app-wrapper">
+
+    <!-- 頁首 -->
+    <nav class="app-header navbar navbar-expand bg-body">
+      <div class="container-fluid">
+        <ul class="navbar-nav">
+          <li class="nav-item">
+            <a class="nav-link" data-lte-toggle="sidebar" href="#" role="button">
+              <i class="bi bi-list"></i>
+            </a>
+          </li>
+        </ul>
+      </div>
+    </nav>
+
+    <!-- 側邊欄 -->
+    <aside class="app-sidebar bg-body-secondary shadow" data-bs-theme="dark">
+      <div class="sidebar-brand">
+        <a href="#" class="brand-link">
+          <span class="brand-text fw-light">我的儀表板</span>
+        </a>
+      </div>
+      <div class="sidebar-wrapper">
+        <nav class="mt-2" aria-label="主要導覽">
+          <ul class="nav sidebar-menu flex-column" data-lte-toggle="treeview">
+            <li class="nav-item">
+              <a href="#" class="nav-link active">
+                <i class="nav-icon bi bi-speedometer"></i>
+                <p>儀表板</p>
+              </a>
+            </li>
+            <li class="nav-item">
+              <a href="#" class="nav-link">
+                <i class="nav-icon bi bi-bar-chart"></i>
+                <p>報表</p>
+              </a>
+            </li>
+          </ul>
+        </nav>
+      </div>
+    </aside>
+
+    <!-- 主要內容 -->
+    <main class="app-main">
+      <div class="app-content-header">
+        <div class="container-fluid">
+          <h3 class="mb-0">你好，AdminLTE</h3>
+        </div>
+      </div>
+      <div class="app-content">
+        <div class="container-fluid">
+          <div class="card">
+            <div class="card-header"><h5 class="card-title">歡迎使用</h5></div>
+            <div class="card-body">
+              編輯這個檔案，就能開始建立自己的儀表板。
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+
+  </div>
+</body>
+```
+
+用瀏覽器開啟檔案。點擊左上角的漢堡選單，就能收合側邊欄。這是 AdminLTE 的 [PushMenu](javascript/pushmenu.html) 外掛，透過 `data-lte-toggle="sidebar"` 自動啟用。
+
+##### 3. 這個版面如何運作？
+
+以下四個 CSS 類別負責主要版面：
+
+| 類別 | 功能 |
+|---|---|
+| `app-wrapper` | CSS Grid 根容器，定義頁首、側邊欄、主要內容與頁尾區域 |
+| `app-header` | 當 body 啟用 `layout-fixed` 時，固定在視窗頂端 |
+| `app-sidebar` | 可收合的側邊導覽列；在 body 加上 `sidebar-expand-lg` 可控制斷點 |
+| `app-main` | 可捲動的主要內容區，其他內容都放在這裡 |
+
+完整的容器結構和響應式選項，請閱讀[版面配置](layout.html)。
+
+##### 4. 加入可運作的 JavaScript 元件
+
+AdminLTE 提供八個 JavaScript 外掛，以及一個無障礙功能模組。這些功能透過 `data-*` 屬性啟用，因此通常不需要自行撰寫 JavaScript。Bootstrap 的 Tooltip 和 Popover 則不同：它們必須自行初始化，AdminLTE 不會自動啟用。詳情請看[工具提示與彈出視窗](recipes.html#tooltips-and-popovers)。
+
+把以下程式碼放進主要內容區，就能測試卡片外掛（請點擊卡片標題列中的按鈕）：
+
+```html
+<div class="card">
+  <div class="card-header">
+    <h5 class="card-title">可收合的卡片</h5>
+    <div class="card-tools">
+      <button type="button" class="btn btn-sm btn-tool" data-lte-toggle="card-collapse" aria-label="收合卡片">
+        <i data-lte-icon="expand" class="bi bi-dash-lg"></i>
+        <i data-lte-icon="collapse" class="bi bi-plus-lg"></i>
+      </button>
+      <button type="button" class="btn btn-sm btn-tool" data-lte-toggle="card-remove" aria-label="移除卡片">
+        <i class="bi bi-x-lg"></i>
+      </button>
+    </div>
+  </div>
+  <div class="card-body">
+    點擊減號可收合卡片；點擊 X 可移除卡片。
+  </div>
+</div>
+```
+
+##### 5. 接下來可以做什麼？
+
+現在你已經有一個可運作的 AdminLTE 頁面。接下來可以：
+
+- **調整外觀** → [自訂與主題](customization.html)，透過 SCSS 變數或 CSS 自訂屬性修改色彩、字型和間距。
+- **加入功能** → [JavaScript 外掛](javascript/layout.html)，查看所有外掛的完整說明。
+- **切換深色模式** → [色彩模式](color-mode.html)，設定淺色／深色／自動切換。
+- **支援多語系** → [RTL 支援](rtl.html)，了解阿拉伯文、希伯來文、波斯文等由右至左版面。
+- **加入實用元件** → [推薦整合](integrations.html)，了解日期選擇器、多選、圖表和富文字編輯器等第三方函式庫。AdminLTE 刻意保持精簡的相依套件，本頁會說明可以加入哪些工具。
+
+如果你要升級既有的 AdminLTE 3 專案，請閱讀[從 v3 升級](migration.html)，了解不相容的變更。
