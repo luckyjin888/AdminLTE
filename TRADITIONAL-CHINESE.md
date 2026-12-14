@@ -11,7 +11,8 @@
 - /zh-TW/docs/color-mode.html：色彩模式。
 - /zh-TW/docs/license.html：授權條款。
 - /zh-TW/docs/rtl.html：由右至左版面。
-- /zh-TW/docs/how-to-contribute.html：如何貢獻。\n- /zh-TW/docs/deployment.html：部署與效能。
+- /zh-TW/docs/how-to-contribute.html：如何貢獻。
+- /zh-TW/docs/deployment.html：部署與效能。
 - /zh-TW/docs/components/miscellaneous.html：其他元件。
 - /zh-TW/docs/components/info-box.html：資訊方塊。
 - /zh-TW/docs/components/small-box.html：小型資訊方塊。
@@ -26,7 +27,8 @@
 - /zh-TW/docs/components/direct-chat.html：直接聊天。
 - /zh-TW/docs/components/main-header.html：主導覽列。
 - /zh-TW/docs/components/sidebar-menu.html：側邊欄選單。
-- /zh-TW/docs/components/timeline.html：時間軸。\n- /zh-TW/docs/components/tooltips-popovers.html：工具提示與彈出提示。
+- /zh-TW/docs/components/timeline.html：時間軸。
+- /zh-TW/docs/components/tooltips-popovers.html：工具提示與彈出提示。
 
 英文文件頁面若已有對應繁體中文版本，頁首語言選單會連到相同主題。尚未翻譯的頁面仍會導向繁體中文儀表板示範，不代表該頁已有完整翻譯。
 
