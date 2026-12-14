@@ -1,0 +1,171 @@
+import Example from "@components/docs/_example.astro"
+
+側邊欄選單是 AdminLTE 側邊欄中的導覽清單，可以放置圖示、連結、分類標題、徽章和可展開的子選單。子選單的開合由 Treeview 外掛負責。
+
+本頁說明選單的 HTML 結構、CSS 類別、顏色變數、緊湊與縮排樣式，以及從 AdminLTE 3 升級時的差異。Treeview 的選項、事件和 JavaScript API，請參考 [Treeview 外掛文件](../javascript/treeview.html)；完整側邊欄結構請參考[側邊導覽列](main-sidebar.html)。
+
+##### 基本範例
+
+在 `.app-sidebar` 內的 `.sidebar-wrapper` 放入導覽清單。最外層清單使用 `.nav.sidebar-menu.flex-column`，並加入 `data-lte-toggle="treeview"`。有子選單的項目，會在內部再放一個 `.nav.nav-treeview` 清單。
+
+export const basic = `
+<aside class="app-sidebar bg-body-secondary shadow" data-bs-theme="dark">
+  <div class="sidebar-wrapper">
+    <nav aria-label="範例導覽">
+      <ul class="nav sidebar-menu flex-column" data-lte-toggle="treeview">
+        <li class="nav-header">報表</li>
+        <li class="nav-item">
+          <a href="#" class="nav-link active" aria-current="page">
+            <i class="nav-icon bi bi-speedometer" aria-hidden="true"></i>
+            <p>儀表板</p>
+          </a>
+        </li>
+        <li class="nav-item menu-open">
+          <a href="#" class="nav-link">
+            <i class="nav-icon bi bi-bar-chart" aria-hidden="true"></i>
+            <p>分析 <i class="nav-arrow bi bi-chevron-right" aria-hidden="true"></i></p>
+          </a>
+          <ul class="nav nav-treeview">
+            <li class="nav-item"><a href="#" class="nav-link"><i class="nav-icon bi bi-circle" aria-hidden="true"></i><p>銷售</p></a></li>
+            <li class="nav-item"><a href="#" class="nav-link"><i class="nav-icon bi bi-circle" aria-hidden="true"></i><p>流量 <span class="nav-badge badge text-bg-secondary me-3">6</span></p></a></li>
+          </ul>
+        </li>
+        <li class="nav-item">
+          <a href="#" class="nav-link">
+            <i class="nav-icon bi bi-gear" aria-hidden="true"></i>
+            <p>設定 <i class="nav-arrow bi bi-chevron-right" aria-hidden="true"></i></p>
+          </a>
+          <ul class="nav nav-treeview">
+            <li class="nav-item"><a href="#" class="nav-link"><i class="nav-icon bi bi-circle" aria-hidden="true"></i><p>個人資料</p></a></li>
+            <li class="nav-item"><a href="#" class="nav-link"><i class="nav-icon bi bi-circle" aria-hidden="true"></i><p>帳單</p></a></li>
+          </ul>
+        </li>
+      </ul>
+    </nav>
+  </div>
+</aside>
+`
+
+<Example title="側邊欄選單" code={basic} lte bodyClass="p-0" />
+
+##### HTML 結構
+
+| 元素或類別 | 說明 |
+|---|---|
+| `.sidebar-menu` | 最外層的 `ul`，通常搭配 `.nav.flex-column`。選單顏色、連結排列和子選單規則都以它為範圍。 |
+| `data-lte-toggle="treeview"` | 放在同一個最外層清單上，用來啟動 [Treeview 外掛](../javascript/treeview.html)。沒有它，子選單不會自動開合。 |
+| `.nav-header` | 分類標題，是清單中的 `li`，不是連結。側邊欄縮成迷你模式時會隱藏。 |
+| `.nav-item` | 一個選單項目。 |
+| `.nav-link` | 連結或子選單開關。當前頁面加上 `.active`。 |
+| `.nav-icon` | 固定寬度的圖示位置，讓文字對齊。可使用圖示字型或 SVG。 |
+| `p` | 放在 `.nav-link` 裡的文字標籤。迷你模式會隱藏文字，但保留圖示。 |
+| `.nav-arrow` | 有子選單的項目右側箭頭。展開時會旋轉。 |
+| `.nav-badge` | 連結右側的數字或狀態徽章，可搭配 Bootstrap 的 `.badge` 和 `.text-bg-*`。 |
+| `.nav-treeview` | 巢狀子選單。放在父層 `.nav-item` 內，父層有 `.menu-open` 時顯示。可繼續巢狀。 |
+| `.menu-open` | 放在 `.nav-item` 上，代表子選單目前展開。Treeview 外掛會自動新增或移除。 |
+
+第一層連結和子選單連結使用不同顏色。第一層項目在展開或有 `.active` 時會突出顯示；子選單則使用 `--lte-sidebar-submenu-*` 顏色變數。
+
+##### 顏色自訂
+
+選單顏色由 `.app-sidebar` 上的 CSS 自訂屬性控制。當側邊欄使用 `data-bs-theme="dark"` 時，會套用深色主題的顏色。你可以在側邊欄上覆寫這些變數，不必修改 Sass 原始碼。
+
+| CSS 變數 | 控制項目 |
+|---|---|
+| `--lte-sidebar-color` | 第一層連結文字 |
+| `--lte-sidebar-hover-color`、`--lte-sidebar-hover-bg` | 第一層連結滑鼠移入、鍵盤聚焦和子選單展開時的樣式 |
+| `--lte-sidebar-menu-active-color`、`--lte-sidebar-menu-active-bg` | 第一層目前選中的連結 |
+| `--lte-sidebar-submenu-bg` | 第一層子選單背景 |
+| `--lte-sidebar-submenu-color` | 子選單文字 |
+| `--lte-sidebar-submenu-hover-color`、`--lte-sidebar-submenu-hover-bg` | 子選單滑鼠移入和聚焦樣式 |
+| `--lte-sidebar-submenu-active-color`、`--lte-sidebar-submenu-active-bg` | 子選單目前選中的連結 |
+| `--lte-sidebar-header-color` | 分類標題文字 |
+
+export const colours = `
+<style>
+  .app-sidebar.sidebar-brand-colours {
+    --lte-sidebar-menu-active-bg: #6f42c1;
+    --lte-sidebar-menu-active-color: #fff;
+    --lte-sidebar-submenu-bg: rgba(255, 255, 255, .06);
+  }
+</style>
+<aside class="app-sidebar sidebar-brand-colours bg-body-secondary" data-bs-theme="dark">
+  <div class="sidebar-wrapper">
+    <nav aria-label="自訂顏色範例">
+      <ul class="nav sidebar-menu flex-column" data-lte-toggle="treeview">
+        <li class="nav-item menu-open">
+          <a href="#" class="nav-link active"><i class="nav-icon bi bi-folder2-open" aria-hidden="true"></i><p>專案 <i class="nav-arrow bi bi-chevron-right" aria-hidden="true"></i></p></a>
+          <ul class="nav nav-treeview">
+            <li class="nav-item"><a href="#" class="nav-link"><i class="nav-icon bi bi-circle" aria-hidden="true"></i><p>進行中</p></a></li>
+            <li class="nav-item"><a href="#" class="nav-link"><i class="nav-icon bi bi-circle" aria-hidden="true"></i><p>已封存</p></a></li>
+          </ul>
+        </li>
+        <li class="nav-item"><a href="#" class="nav-link"><i class="nav-icon bi bi-people" aria-hidden="true"></i><p>團隊</p></a></li>
+      </ul>
+    </nav>
+  </div>
+</aside>
+`
+
+<Example title="自訂側邊欄選單顏色" code={colours} lte bodyClass="p-0" />
+
+##### 緊湊與縮排選單
+
+以下兩個類別會改變選單間距。請把它們放在 `body` 上，與 `sidebar-mini` 等版面類別放在一起，讓迷你側邊欄樣式也能正確套用。
+
+| 類別 | 效果 |
+|---|---|
+| `.nav-compact` | 移除連結的圓角，並縮小項目之間的間距。 |
+| `.nav-indent` | 子選單依側邊欄水平內距縮排，讓使用者看得出層級。沒有此類別時，各層會與第一層對齊。 |
+
+這兩個類別可以同時使用。
+
+##### 展開與收合設定
+
+`data-accordion` 和 `data-animation-speed` 都放在最外層的 `ul` 上：
+
+~~~html
+<!-- 允許多個子選單同時展開，並加快動畫 -->
+<ul
+  class="nav sidebar-menu flex-column"
+  data-lte-toggle="treeview"
+  data-accordion="false"
+  data-animation-speed="150"
+>
+~~~
+
+Treeview 外掛會在有子選單的連結上設定 `aria-expanded`，並隨展開或收合更新為 `true` 或 `false`。頁面載入時也會設定初始狀態，讓螢幕閱讀器可以先知道選單是展開還是收合。
+
+外掛事件包括 `expanded.lte.treeview` 等。可取消的 `expand` 和 `collapse` 事件、完整 API 和其他選項，請參考 [Treeview 外掛文件](../javascript/treeview.html)。
+
+若開啟子選單的連結使用 `href="#"`，外掛會取消預設跳轉，避免頁面捲動。若連結使用真正的網址，點擊後會前往新頁面；新頁面必須在 HTML 中為需要展開的父層加上 `.menu-open`。
+
+##### 在側邊欄以外使用 Treeview
+
+只要清單具有 `data-lte-toggle="treeview"`，Treeview 外掛也能在其他地方運作。它會尋找 `.nav-item` 和 `.nav-treeview`。控制子選單顯示與隱藏的規則來自 `.sidebar-menu`，所以在卡片或頁面內容中使用時，也要保留這個類別。
+
+但側邊欄的顏色、連結排列和箭頭位置，是由 `.sidebar-wrapper` 和 `.app-sidebar` 提供。在側邊欄以外使用時，需要自行設計這些樣式。
+
+##### 無障礙設計
+
+- 請把選單放在 `nav aria-label="…"` 中，並使用一般清單結構。不要加入 `role="menu"` 或 `role="menuitem"`，因為這些角色代表另一種需要方向鍵操作的應用程式選單，而側邊欄並沒有提供那種操作方式。
+- 目前頁面使用 `.active` 和 `aria-current="page"` 標示；父層使用 `.menu-open` 保持目前頁面的路徑展開。
+- 迷你側邊欄雖然會隱藏文字，但 `p` 中的連結文字仍然存在。不要為了省空間而刪除它。
+- 圖示通常只是裝飾。如果圖示字型會被朗讀，請加上 `aria-hidden="true"`。
+- 子選單開關應使用可由鍵盤聚焦的連結或按鈕。使用者聚焦在連結上時，按 Enter 就會觸發點擊。
+
+##### 從 AdminLTE 3 升級
+
+| 項目 | AdminLTE 3 | AdminLTE 4 |
+|---|---|---|
+| 最外層 `ul` | `nav nav-pills nav-sidebar flex-column` 和 `data-widget="treeview"`，常見 `role="menu"` | `nav sidebar-menu flex-column` 和 `data-lte-toggle="treeview"`，不需要 `role="menu"` |
+| 箭頭 | `.right.fas.fa-angle-left` | `.nav-arrow.bi.bi-chevron-right` |
+| 徽章 | `.right.badge.badge-danger` | `.nav-badge.badge.text-bg-danger.me-3` |
+| 圖示 | Font Awesome | Bootstrap Icons，也可使用其他圖示字型或 SVG |
+| 子選單縮排 | `.nav-child-indent` | `.nav-indent` |
+| 緊湊樣式 | `.nav-compact` | `.nav-compact`，放在 `body` 上 |
+| 其他樣式 | `.nav-flat`、`.nav-legacy` | 已移除 |
+| 選項 | 包含 trigger、expandSidebar、sidebarButtonSelector、animationSpeed、accordion | 只保留 animationSpeed 和 accordion，使用 data 屬性設定 |
+| 多個 Treeview | 除主要選單外，其他清單可能需要 id | 不再需要 |
+| JavaScript | 可使用 jQuery 的 Treeview 方法 | 不需要手動啟動，外掛會依 data 屬性自動啟動 |
+| 顏色 | Sass 變數和 `.dark-mode` 覆寫 | `--lte-sidebar-*` 自訂屬性，並使用 `data-bs-theme="dark"` |
