@@ -1,0 +1,62 @@
+# 直接聊天外掛
+
+DirectChat 外掛可切換直接聊天卡片中的聯絡人清單。
+
+本頁說明切換功能、資料屬性、事件與程式化 API。聊天卡片的 HTML 結構、色彩樣式及無障礙設定，請參閱[直接聊天元件](../components/direct-chat.html)。
+
+## 使用方式
+
+此外掛透過資料屬性啟用。
+
+### 資料 API
+
+在 `.direct-chat` 容器內的按鈕加入 `data-lte-toggle="chat-pane"`，即可切換聯絡人清單。
+
+```html
+<div class="card direct-chat">
+  <div class="card-header">
+    <h3 class="card-title">直接聊天</h3>
+    <div class="card-tools">
+      <button type="button" class="btn btn-tool" data-lte-toggle="chat-pane" title="切換聯絡人">
+        <i class="bi bi-people-fill"></i>
+      </button>
+    </div>
+  </div>
+  <div class="card-body">
+    <div class="direct-chat-messages"><!-- 聊天訊息 --></div>
+    <div class="direct-chat-contacts"><!-- 聯絡人清單 --></div>
+  </div>
+</div>
+```
+
+## 事件
+
+| 事件 | 說明 |
+|---|---|
+| `expanded.lte.direct-chat` | 聯絡人面板開啟時觸發。 |
+| `collapsed.lte.direct-chat` | 聯絡人面板關閉時觸發。 |
+
+## CSS 類別
+
+| 類別 | 說明 |
+|---|---|
+| `direct-chat-contacts-open` | 聯絡人面板顯示時，套用在 `.direct-chat` 容器上。 |
+
+## 程式化 API
+
+```js
+import { DirectChat } from "admin-lte"
+
+const chat = document.querySelector(".direct-chat")
+const dc = new DirectChat(chat)
+
+dc.toggle() // 顯示或隱藏聯絡人面板
+```
+
+### 方法
+
+| 方法 | 回傳值 | 說明 |
+|---|---|---|
+| `toggle()` | `void` | 切換 `direct-chat-contacts-open` 類別，並觸發對應的開啟或關閉事件。 |
+
+建構函式不需要設定物件，只要傳入 `.direct-chat` 元素即可。
