@@ -1,0 +1,55 @@
+# 全螢幕外掛
+
+FullScreen 外掛可切換瀏覽器原生的全螢幕模式。
+
+## 使用方式
+
+此外掛透過資料屬性啟用。
+
+### 資料 API
+
+在按鈕加入 `data-lte-toggle="fullscreen"`。子圖示可使用 `data-lte-icon="maximize"` 和 `data-lte-icon="minimize"`，讓外掛依狀態切換圖示。
+
+```html
+<button type="button" class="btn" data-lte-toggle="fullscreen">
+  <i data-lte-icon="maximize" class="bi bi-arrows-fullscreen"></i>
+  <i data-lte-icon="minimize" class="bi bi-fullscreen-exit d-none"></i>
+</button>
+```
+
+## 事件
+
+| 事件 | 說明 |
+|---|---|
+| `maximized.lte.fullscreen` | 進入全螢幕時觸發。 |
+| `minimized.lte.fullscreen` | 離開全螢幕時觸發。 |
+
+## 程式化 API
+
+```js
+import { FullScreen } from "admin-lte"
+
+const btn = document.querySelector('[data-lte-toggle="fullscreen"]')
+const fs = new FullScreen(btn)
+
+fs.toggleFullScreen() // 依目前狀態進入或離開全螢幕
+fs.inFullScreen()     // 要求進入全螢幕
+fs.outFullscreen()   // 離開全螢幕
+```
+
+### 方法
+
+| 方法 | 回傳值 | 說明 |
+|---|---|---|
+| `toggleFullScreen()` | `void` | 若目前不是全螢幕，呼叫 `inFullScreen()`；否則呼叫 `outFullscreen()`。執行前會檢查 `document.fullscreenEnabled`。 |
+| `inFullScreen()` | `void` | 呼叫 `document.documentElement.requestFullscreen()`。圖示與事件由瀏覽器的 `fullscreenchange` 事件更新；若瀏覽器拒絕要求，介面不會錯誤切換。 |
+| `outFullscreen()` | `void` | 呼叫 `document.exitFullscreen()`，並由 `fullscreenchange` 更新圖示及事件。 |
+
+建構函式不需要設定物件，只要傳入觸發按鈕即可。
+
+## 注意事項
+
+- 需要瀏覽器支援 [Fullscreen API](https://developer.mozilla.org/docs/Web/API/Fullscreen_API)。呼叫前可先檢查 `document.fullscreenEnabled`。
+- 使用者按下 ESC 或 F11 離開全螢幕時，圖示及事件仍會依原生 `fullscreenchange` 同步。
+- 最大化圖示透過 Bootstrap 的 `d-none` 類別隱藏，不使用 inline `display`，因此不會覆蓋圖示套件本身的顯示方式。
+- 全螢幕目標是 `document.documentElement`（也就是整個 HTML 頁面）。若只想放大單一卡片，請使用 [CardWidget 的 `maximize()` 方法](card-widget.html#程式化-api)。
