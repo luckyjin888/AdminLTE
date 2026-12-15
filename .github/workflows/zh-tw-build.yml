@@ -27,7 +27,7 @@ jobs:
       - name: Verify translated routes were generated
         run: |
           test -s dist/zh-TW.html
-          for page in examples/login-v2 examples/register-v2 examples/forgot-password pages/404 pages/500; do
+          for page in examples/login examples/register examples/lockscreen examples/login-v2 examples/register-v2 examples/forgot-password pages/404 pages/500; do
             test -s "dist/zh-TW/$page.html"
             grep -q '<html lang="zh-TW">' "dist/zh-TW/$page.html"
           done
