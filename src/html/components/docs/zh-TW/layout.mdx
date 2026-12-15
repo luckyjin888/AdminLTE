@@ -1,0 +1,48 @@
+# 版面配置
+
+AdminLTE 的版面由幾個主要區域組成。你可以依照專案需求，組合不同區域及版面選項。
+
+<blockquote>
+  **小提示**
+
+  官方提供的[起始範例頁面](https://github.com/ColorlibHQ/AdminLTE/tree/master/dist)，很適合用來開始建立自己的應用程式。
+</blockquote>
+
+## 五個主要區域
+
+1. **外層容器 `.app-wrapper`**：包住整個網站的主要容器。
+2. **主導覽列 `.app-header`**：放置品牌標誌及頂部導覽項目。
+3. **主側邊欄 `.app-sidebar`**：放置使用者資訊區及側邊選單。
+4. **主要內容 `.app-main`**：放置頁面標題與主要內容。
+5. **頁尾 `.app-footer`**：放置網站頁尾資訊。
+
+## 版面選項
+
+AdminLTE 4 提供多種版面類別。將這些類別加入 `body` 標籤，就能調整整體版面。
+
+### 固定側邊欄
+
+加入 `.layout-fixed`，讓側邊欄固定在畫面上。
+
+### 切換時使用迷你側邊欄
+
+使用 `.sidebar-expand-*` 與 `.sidebar-mini`，讓側邊欄在載入時以迷你模式顯示。
+
+### 預設收合側邊欄
+
+使用 `.sidebar-expand-*`、`.sidebar-mini` 與 `.sidebar-collapse`，讓側邊欄在載入時保持收合。
+
+## HTML 結構示意
+
+```html
+<body class="layout-fixed sidebar-expand-lg">
+  <div class="app-wrapper">
+    <nav class="app-header">...</nav>
+    <aside class="app-sidebar">...</aside>
+    <main class="app-main">...</main>
+    <footer class="app-footer">...</footer>
+  </div>
+</body>
+```
+
+實際使用時，請依照元件文件加入所需的導覽、內容及頁尾標記。
