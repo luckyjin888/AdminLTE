@@ -5,6 +5,8 @@
 ## 目前可用頁面
 
 - /zh-TW/docs/faq.html：常見問題。
+- /zh-TW/docs/changelog.html：版本更新紀錄（提供版本閱讀指引，完整逐版紀錄連結官方 CHANGELOG）。
+- /zh-TW/docs/layout.html：版面配置。
 - /zh-TW/docs/javascript/layout.html：版面配置 JavaScript 外掛。
 - /zh-TW/docs/javascript/accessibility.html：無障礙功能 JavaScript 模組。
 - /zh-TW/docs/javascript/card-widget.html：卡片工具 JavaScript 外掛。
@@ -56,6 +58,6 @@
 
 ## 翻譯範圍與限制
 
-**目前尚未完成 AdminLTE 全站繁體中文化。** 官方原有 61 個示範頁和 43 個文件頁並未全部翻譯；目前完成的是上方列出的 1 個儀表板示範和 40 個文件主題；仍須對照官方完整路由清單驗收。未列出的頁面仍是英文原版。
+**目前尚未完成 AdminLTE 全站繁體中文化。** 官方原有 61 個示範頁和 43 個文件頁並未全部翻譯；目前完成的是上方列出的 1 個儀表板示範和 42 個文件主題；仍須對照官方完整路由清單驗收。未列出的頁面仍是英文原版。
 
 後續仍須逐頁翻譯頁面標題、導覽、正文、表格、表單、圖表標籤、錯誤提示及無障礙文字，並逐一驗證連結與互動。不可只靠共用字典或自動替換英文詞彙宣稱完成全站翻譯。
