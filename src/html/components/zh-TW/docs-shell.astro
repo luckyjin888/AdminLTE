@@ -9,7 +9,7 @@ const pathSegments = pathname.split("/").filter((segment) => segment !== "")
 const depth = pathSegments.length > 0 ? pathSegments.length - 1 : 0
 const rootPath = depth === 0 ? "./" : "../".repeat(depth)
 const docsPath = "../".repeat(Math.max(0, depth - 1)) + "docs/"
-const javascriptPages = ["layout", "accessibility", "card-widget"]
+const javascriptPages = ["layout", "accessibility", "card-widget", "direct-chat", "fullscreen", "plugins-overview", "pushmenu", "sidebar-search", "treeview"]
 const componentPages = ["miscellaneous", "info-box", "small-box", "card", "alerts", "callout", "ribbons", "main-sidebar", "progress", "accordion", "toasts", "direct-chat", "main-header", "sidebar-menu", "timeline", "tooltips-popovers"]
 let englishHref = rootPath + "docs/" + page + ".html"
 if (componentPages.includes(page)) {
@@ -265,6 +265,42 @@ if (componentPages.includes(page)) {
                 <a href={docsPath + "javascript/layout.html"} class:list={["nav-link", page === "layout" && "active"]}>
                   <i class="nav-icon bi bi-layout-text-window"></i>
                   <p>版面配置外掛</p>
+                </a>
+              </li>
+              <li class="nav-item">
+                <a href={docsPath + "javascript/plugins-overview.html"} class:list={["nav-link", page === "plugins-overview" && "active"]}>
+                  <i class="nav-icon bi bi-puzzle"></i>
+                  <p>JavaScript 外掛總覽</p>
+                </a>
+              </li>
+              <li class="nav-item">
+                <a href={docsPath + "javascript/pushmenu.html"} class:list={["nav-link", page === "pushmenu" && "active"]}>
+                  <i class="nav-icon bi bi-layout-sidebar"></i>
+                  <p>側邊欄切換</p>
+                </a>
+              </li>
+              <li class="nav-item">
+                <a href={docsPath + "javascript/treeview.html"} class:list={["nav-link", page === "treeview" && "active"]}>
+                  <i class="nav-icon bi bi-diagram-3"></i>
+                  <p>樹狀選單</p>
+                </a>
+              </li>
+              <li class="nav-item">
+                <a href={docsPath + "javascript/direct-chat.html"} class:list={["nav-link", page === "direct-chat" && "active"]}>
+                  <i class="nav-icon bi bi-chat-dots"></i>
+                  <p>直接聊天外掛</p>
+                </a>
+              </li>
+              <li class="nav-item">
+                <a href={docsPath + "javascript/fullscreen.html"} class:list={["nav-link", page === "fullscreen" && "active"]}>
+                  <i class="nav-icon bi bi-arrows-fullscreen"></i>
+                  <p>全螢幕外掛</p>
+                </a>
+              </li>
+              <li class="nav-item">
+                <a href={docsPath + "javascript/sidebar-search.html"} class:list={["nav-link", page === "sidebar-search" && "active"]}>
+                  <i class="nav-icon bi bi-search"></i>
+                  <p>側邊欄搜尋</p>
                 </a>
               </li>
               <li class="nav-header">其他文件</li>
