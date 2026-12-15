@@ -1,0 +1,94 @@
+# PushMenu 側邊欄外掛
+
+PushMenu 外掛可在展開與收合狀態之間切換側邊欄。它也會處理響應式畫面、選擇性的 localStorage 狀態保存，以及手機版遮罩。
+
+## 使用方式
+
+此外掛透過側邊欄元素與切換按鈕上的資料屬性啟用。
+
+### 資料 API
+
+在任何按鈕或連結加入 `data-lte-toggle="sidebar"`，即可切換側邊欄。
+
+```html
+<a href="#" data-lte-toggle="sidebar">切換側邊欄</a>
+```
+
+## 設定
+
+在 `.app-sidebar` 元素上設定以下資料屬性：
+
+| 屬性 | 預設值 | 說明 |
+|---|---:|---|
+| `data-sidebar-breakpoint` | `991.98` | 小於此螢幕寬度（px）時，視為手機版。 |
+| `data-enable-persistence` | `false` | 是否使用 localStorage，在重新載入頁面後保留側邊欄狀態。 |
+
+```html
+<aside class="app-sidebar" data-enable-persistence="true" data-sidebar-breakpoint="768">
+  <!-- 側邊欄內容 -->
+</aside>
+```
+
+## 響應式行為
+
+- **桌面版**（寬度大於斷點）：側邊欄預設展開。若啟用狀態保存，會記住使用者上次的收合狀態。
+- **手機版**（寬度小於或等於斷點）：側邊欄預設收合。開啟時會顯示遮罩，點擊遮罩即可收合。
+
+## CSS 類別
+
+| 類別 | 套用位置 | 說明 |
+|---|---|---|
+| `sidebar-collapse` | `<body>` | 側邊欄已收合。 |
+| `sidebar-open` | `<body>` | 手機版側邊欄已明確開啟。 |
+| `sidebar-mini` | `<body>` | 啟用迷你側邊欄模式，收合時只顯示圖示。 |
+| `sidebar-without-hover` | `<body>` | 禁止滑鼠移到收合側邊欄上時自動展開。 |
+| `sidebar-expand-{breakpoint}` | `<body>` | 設定響應式斷點，可用 `sm`、`md`、`lg`、`xl`、`xxl`。 |
+
+## 事件
+
+| 事件 | 說明 |
+|---|---|
+| `open.lte.push-menu` | 側邊欄展開時觸發。 |
+| `collapse.lte.push-menu` | 側邊欄收合時觸發。 |
+
+兩種事件都會向上冒泡，可在 `document` 上統一監聽：
+
+```js
+document.addEventListener("open.lte.push-menu", () => {
+  console.log("側邊欄已開啟")
+})
+```
+
+## 程式化 API
+
+```js
+import { PushMenu } from "admin-lte"
+
+const sidebar = new PushMenu(document.querySelector('[data-lte-toggle="sidebar"]'), {
+  sidebarBreakpoint: 991.98,
+  enablePersistence: false
+})
+```
+
+### 方法
+
+| 方法 | 回傳值 | 說明 |
+|---|---|---|
+| `toggle()` | `void` | 依目前狀態展開或收合；啟用狀態保存時會同步儲存。 |
+| `expand()` | `void` | 展開側邊欄，並觸發 `open.lte.push-menu`。 |
+| `collapse()` | `void` | 收合側邊欄，並觸發 `collapse.lte.push-menu`。 |
+| `isCollapsed()` | `boolean` | 檢查 `<body>` 是否有 `sidebar-collapse`。 |
+| `isExplicitlyOpen()` | `boolean` | 檢查手機版側邊欄是否有 `sidebar-open`。 |
+| `isMiniMode()` | `boolean` | 檢查是否啟用 `sidebar-mini`。 |
+| `isMobileSize()` | `boolean` | 檢查 `window.innerWidth` 是否小於或等於設定斷點。 |
+| `saveSidebarState(state)` | `void` | 手動儲存 `"sidebar-open"` 或 `"sidebar-collapse"`。 |
+| `loadSidebarState()` | `void` | 從 localStorage 讀取並套用狀態。 |
+| `clearSidebarState()` | `void` | 移除已儲存的側邊欄狀態。 |
+| `updateStateByResponsiveLogic()` | `void` | 依視窗大小重新計算狀態；視窗改變大小時會自動呼叫。 |
+
+### 儲存金鑰
+
+啟用狀態保存後，外掛會讀寫 `localStorage.getItem("lte.sidebar.state")`。值只會是：
+
+- `"sidebar-open"`：使用者希望側邊欄展開。
+- `"sidebar-collapse"`：使用者希望側邊欄收合。
