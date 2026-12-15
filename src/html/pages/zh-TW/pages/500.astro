@@ -1,0 +1,27 @@
+---
+import Head from "@components/_head.astro"
+import Scripts from "@components/_scripts.astro"
+
+const title = "AdminLTE 4 | 伺服器錯誤（500）"
+const path = "../../../dist"
+const htmlPath = "../.."
+---
+
+<!doctype html>
+<html lang="zh-TW">
+  <head><Head title={title} path={path} /></head>
+  <body class="bg-body-tertiary">
+    <main class="d-flex align-items-center min-vh-100 py-5">
+      <div class="container"><div class="row justify-content-center"><div class="col-md-8 col-lg-6 text-center">
+        <div class="display-1 fw-bold text-danger lh-1 mb-3">500</div>
+        <h1 class="h3 mb-3">伺服器發生錯誤。</h1>
+        <p class="text-secondary mb-4">伺服器遇到未預期的狀況。我們已收到通知。請稍後再試；如果問題持續發生，請聯絡客服。</p>
+        <div class="d-flex gap-2 justify-content-center">
+          <a href={htmlPath + "/zh-TW.html"} class="btn btn-primary"><i class="bi bi-arrow-left me-1" aria-hidden="true"></i>返回儀表板</a>
+          <a href="mailto:support@example.com" class="btn btn-outline-secondary"><i class="bi bi-life-preserver me-1" aria-hidden="true"></i>聯絡客服</a>
+        </div>
+      </div></div></div>
+    </main>
+    <Scripts path={path} />
+  </body>
+</html>
