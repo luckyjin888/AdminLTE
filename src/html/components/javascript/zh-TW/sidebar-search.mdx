@@ -1,0 +1,91 @@
+# 側邊欄搜尋外掛
+
+SidebarSearch 會在使用者輸入文字時篩選側邊欄選單。符合條件的項目會保留，其他項目會隱藏；若符合項目位於子選單內，外掛也會自動展開上層，讓結果可以看見。
+
+清除搜尋文字後，選單會恢復原狀，包括搜尋前哪些子選單已經開啟。
+
+## 使用方式
+
+此外掛透過資料屬性啟用。
+
+### 資料 API
+
+在文字輸入框加入 `data-lte-toggle="sidebar-search"`。請把搜尋框放在 `.sidebar-wrapper` 外面，這樣選單捲動時搜尋框仍會固定在原處。
+
+```html
+<div class="sidebar-search" role="search">
+  <label for="sidebar-search-input" class="visually-hidden">篩選選單</label>
+  <input
+    type="search"
+    id="sidebar-search-input"
+    class="form-control form-control-sm"
+    placeholder="篩選選單…"
+    autocomplete="off"
+    data-lte-toggle="sidebar-search"
+    data-lte-target="#navigation"
+  >
+  <p class="fs-7 text-secondary mt-2 mb-0" data-lte-search-empty role="status" hidden>
+    找不到符合的頁面。
+  </p>
+</div>
+```
+
+| 屬性 | 說明 |
+|---|---|
+| `data-lte-toggle="sidebar-search"` | 將輸入框標記為選單篩選器。 |
+| `data-lte-target` | 要篩選的選單 CSS 選擇器。可省略；省略時會使用同一個 `.app-sidebar` 內的 `.sidebar-menu`。 |
+| `data-lte-search-empty` | 可選元素。搜尋沒有結果時顯示，建議加上 `role="status"` 讓輔助科技讀出結果。 |
+
+建議使用 `type="search"`。瀏覽器內建的清除按鈕會觸發 input 事件，因此能自動還原選單；在欄位中按 ESC 也有相同效果。
+
+## 比對規則
+
+- 不區分英文大小寫，並會比對 `.nav-link` 文字中的任何位置，不只比對開頭。
+- 若父層底下有任何符合項目，父層就會保留並展開。
+- 若父層自己的名稱符合，整個子樹都會保留，避免展開後沒有內容。
+- 篩選期間會隱藏 `.nav-header` 區段標題，因為原本的群組已不完整。
+
+## 事件
+
+| 事件 | 說明 |
+|---|---|
+| `filtered.lte.sidebar-search` | 每次篩選完成後，在輸入框上觸發。 `event.detail` 內容為 `{ query, matches }`；清除篩選時 `matches` 為 `-1`。 |
+
+```js
+document.addEventListener("filtered.lte.sidebar-search", (event) => {
+  console.log(event.detail.query, event.detail.matches)
+})
+```
+
+## 程式化 API
+
+```js
+import { SidebarSearch } from "admin-lte"
+
+const input = document.querySelector('[data-lte-toggle="sidebar-search"]')
+const search = SidebarSearch.getOrCreateInstance(input)
+
+search.search("layout") // 篩選選單
+search.clear()          // 還原選單
+search.dispose()        // 還原後釋放實例
+```
+
+### 方法
+
+| 方法 | 回傳值 | 說明 |
+|---|---|---|
+| `search(term)` | `void` | 篩選符合 term 的項目。空字串或只有空白時會呼叫 `clear()`。 |
+| `clear()` | `void` | 顯示所有項目，並還原每個子選單在搜尋前的開啟狀態。 |
+| `dispose()` | `void` | 清除篩選，再從實例登錄表移除此實例。 |
+| `SidebarSearch.getInstance(el)` | `SidebarSearch \| null` | 取得元素現有的實例；若沒有則回傳 null。 |
+| `SidebarSearch.getOrCreateInstance(el)` | `SidebarSearch` | 取得現有實例，若不存在則建立一個。 |
+
+建構函式不需要設定物件；目標選單由 `data-lte-target` 決定。
+
+## 注意事項
+
+- 選單項目使用 HTML 的 `hidden` 屬性隱藏，因此也會從無障礙樹中移除，不必另外修改 CSS。
+- 外掛會記錄子選單搜尋前的開啟狀態及 inline display。這很重要，因為 Treeview 會在動畫期間寫入 inline display。
+- 搜尋期間會改寫 `.menu-open`。如果你的程式也要控制相同子選單，請先清除搜尋。
+- 迷你側邊欄中會隱藏搜尋欄位；滑鼠移入並顯示標籤時，搜尋欄位也會出現。
+- 事件監聽器使用 document 委派方式。即使側邊欄在頁面載入後才由 AJAX 或前端路由插入，也不需要重新初始化。
