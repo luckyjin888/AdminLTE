@@ -1,0 +1,95 @@
+# Treeview 樹狀選單外掛
+
+Treeview 外掛可將巢狀清單變成可收合的樹狀選單。使用者點擊項目時，子選單會展開或收合。AdminLTE 示範儀表板的側邊導覽就是使用這個外掛。
+
+本頁說明運作方式、設定、事件與 API。側邊欄選單的 HTML 結構、類別與色彩，請參閱[側邊欄選單元件](../components/sidebar-menu.html)。
+
+## 使用方式
+
+### 資料 API
+
+在父層 `<ul>` 或 `<ol>` 加入 `data-lte-toggle="treeview"`。有子選單的項目使用 `.nav-item`，並將子清單放在 `.nav-treeview` 中。
+
+```html
+<ul class="nav sidebar-menu flex-column" data-lte-toggle="treeview">
+  <li class="nav-item">
+    <a class="nav-link" href="#"><i class="nav-icon bi bi-speedometer"></i><p>儀表板</p></a>
+  </li>
+  <li class="nav-item">
+    <a href="#" class="nav-link">
+      <i class="nav-icon bi bi-folder"></i>
+      <p>報表 <i class="nav-arrow bi bi-chevron-right"></i></p>
+    </a>
+    <ul class="nav nav-treeview">
+      <li class="nav-item"><a href="#" class="nav-link"><i class="nav-icon bi bi-circle"></i><p>銷售</p></a></li>
+      <li class="nav-item"><a href="#" class="nav-link"><i class="nav-icon bi bi-circle"></i><p>流量</p></a></li>
+    </ul>
+  </li>
+</ul>
+```
+
+若要讓子選單在頁面載入時就展開，請在其父層 `.nav-item` 加入 `menu-open`。
+
+## 設定
+
+在父層 `<ul>` 使用 `data-*` 屬性設定：
+
+| 屬性 | 預設值 | 說明 |
+|---|---:|---|
+| `data-accordion` | `true` | 展開一個子選單時，是否收合其他已開啟的子選單。設為 `false` 可同時開啟多個。 |
+| `data-animation-speed` | `300` | 滑動動畫時間，單位為毫秒。設為 `0` 可停用動畫。 |
+
+```html
+<!-- 非手風琴模式：可同時展開多個子選單 -->
+<ul class="nav sidebar-menu" data-lte-toggle="treeview" data-accordion="false">…</ul>
+
+<!-- 加快動畫 -->
+<ul class="nav sidebar-menu" data-lte-toggle="treeview" data-animation-speed="150">…</ul>
+```
+
+## CSS 類別
+
+| 類別 | 套用位置 | 說明 |
+|---|---|---|
+| `menu-open` | 子選單的父層 `.nav-item` | 表示子選單目前已展開。 |
+| `nav-treeview` | 巢狀 `<ul>` | 標記子選單，讓外掛辨識。 |
+| `nav-arrow` | `.nav-link` 內的 `<i>` | 子選單展開時會旋轉的箭頭圖示。 |
+
+## 事件
+
+| 事件 | 說明 |
+|---|---|
+| `expanded.lte.treeview` | 子選單展開後，在 `.nav-item` 上觸發。 |
+| `collapsed.lte.treeview` | 子選單收合後，在 `.nav-item` 上觸發。 |
+| `expand.lte.treeview` | 子選單展開前觸發。可取消；呼叫 `event.preventDefault()` 可阻止展開。 |
+| `collapse.lte.treeview` | 子選單收合前觸發。可取消。 |
+| `load.lte.treeview` | 每次載入頁面時，對已經有 `menu-open` 類別的子選單觸發一次。 |
+
+所有 Treeview 事件都會向上冒泡，因此在 document 上監聽一次即可：
+
+```js
+document.addEventListener("expanded.lte.treeview", (event) => {
+  console.log("已開啟子選單：", event.target)
+})
+```
+
+## 程式化 API
+
+```js
+import { Treeview } from "admin-lte"
+
+const item = document.querySelector(".sidebar-menu .nav-item")
+const tv = new Treeview(item, { accordion: true, animationSpeed: 300 })
+
+tv.open()   // 展開子選單
+tv.close()  // 收合子選單
+tv.toggle() // 切換狀態
+```
+
+### 方法
+
+| 方法 | 回傳值 | 說明 |
+|---|---|---|
+| `open()` | `void` | 展開子選單。若 `accordion` 為 true，會先收合同層其他子選單，並觸發 `expanded.lte.treeview`。 |
+| `close()` | `void` | 收合子選單，並觸發 `collapsed.lte.treeview`。 |
+| `toggle()` | `void` | 依目前狀態呼叫 `open()` 或 `close()`。 |
