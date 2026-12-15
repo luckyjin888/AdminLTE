@@ -13,8 +13,11 @@ const htmlPath = path ? convertPathToHtml(path) : ""
 const isDocsPage = pathname.includes("/docs/")
 const translatedDocs = ["/docs/layout.html", "/docs/changelog.html", "/docs/javascript/treeview.html", "/docs/javascript/sidebar-search.html", "/docs/javascript/pushmenu.html", "/docs/javascript/plugins-overview.html", "/docs/javascript/fullscreen.html", "/docs/javascript/direct-chat.html", "/docs/javascript/card-widget.html", "/docs/javascript/accessibility.html", "/docs/javascript/layout.html", "/docs/faq.html", "/docs/introduction.html", "/docs/getting-started.html", "/docs/browser-support.html", "/docs/color-mode.html", "/docs/license.html", "/docs/rtl.html", "/docs/how-to-contribute.html", "/docs/deployment.html", "/docs/migration.html", "/docs/customization.html", "/docs/layout-blueprint.html", "/docs/recipes.html", "/docs/integrations.html", "/docs/colors.html", "/docs/components/miscellaneous.html", "/docs/components/info-box.html", "/docs/components/small-box.html", "/docs/components/card.html", "/docs/components/alerts.html", "/docs/components/callout.html", "/docs/components/ribbons.html", "/docs/components/main-sidebar.html", "/docs/components/progress.html", "/docs/components/accordion.html", "/docs/components/toasts.html", "/docs/components/direct-chat.html", "/docs/components/main-header.html", "/docs/components/sidebar-menu.html", "/docs/components/timeline.html", "/docs/components/tooltips-popovers.html"]
 const currentDocsRoute = translatedDocs.find((route) => pathname.endsWith(route))
-const zhTWHref = currentDocsRoute ? pathname.replace(currentDocsRoute, "/zh-TW" + currentDocsRoute) : htmlPath + "/zh-TW.html"
-const hasZhTWPage = Boolean(currentDocsRoute)
+const translatedDemoRoutes = ["/examples/login-v2.html", "/examples/register-v2.html", "/examples/forgot-password.html", "/pages/404.html", "/pages/500.html"]
+const currentDemoRoute = translatedDemoRoutes.find((route) => pathname.endsWith(route))
+const currentTranslatedRoute = currentDocsRoute || currentDemoRoute
+const zhTWHref = currentTranslatedRoute ? pathname.replace(currentTranslatedRoute, "/zh-TW" + currentTranslatedRoute) : htmlPath + "/zh-TW.html"
+const hasZhTWPage = Boolean(currentTranslatedRoute)
 ---
 
 <!--begin::Header-->
