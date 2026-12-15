@@ -1,0 +1,127 @@
+# JavaScript 外掛總覽
+
+AdminLTE 提供多個 JavaScript 外掛，以及無障礙功能模組，並整合在單一的 `adminlte.js` 套件中。每個外掛都能從套件根目錄匯入，也能使用 `data-lte-*` 屬性啟用，並提供程式化 API，方便由程式控制。
+
+## 外掛一覽
+
+| 外掛 | 資料 API | 程式化 API | 文件 |
+|---|---|---|---|
+| PushMenu | `data-lte-toggle="sidebar"` | `.toggle()`、`.expand()`、`.collapse()` | [參考文件](pushmenu.html) |
+| Treeview | 在父層選單加入 `data-lte-toggle="treeview"` | `.toggle()`、`.open()`、`.close()` | [參考文件](treeview.html) |
+| CardWidget | `card-collapse`、`card-remove`、`card-maximize` | 收合、展開、移除、最大化等方法 | [參考文件](card-widget.html) |
+| DirectChat | `data-lte-toggle="chat-pane"` | `.toggle()` | [參考文件](direct-chat.html) |
+| FullScreen | `data-lte-toggle="fullscreen"` | `.toggleFullScreen()`、`.inFullScreen()`、`.outFullscreen()` | [參考文件](fullscreen.html) |
+| SidebarSearch | 在輸入框加入 `data-lte-toggle="sidebar-search"` | `.search(term)`、`.clear()` | [參考文件](sidebar-search.html) |
+| Layout | 自動套用在 `<body>` | `.holdTransition(time)` | [參考文件](layout.html) |
+| ColorMode | `data-bs-theme-value` | `.setTheme(mode)`、`.getPreferredTheme()` | [參考文件](../color-mode.html) |
+| AccessibilityManager | `initAccessibility()` | 宣告訊息、焦點控制、焦點限制及地標 | [參考文件](accessibility.html) |
+
+## 兩種使用方式
+
+### 1. 資料 API（宣告式）
+
+大部分情況只要加入正確的 `data-lte-*` 屬性，不需要自行撰寫 JavaScript。套件會在 `DOMContentLoaded` 時建立事件監聽器。
+
+```html
+<!-- 切換側邊欄 -->
+<button data-lte-toggle="sidebar">☰</button>
+
+<!-- 卡片收合、移除或最大化 -->
+<div class="card">
+  <div class="card-header">
+    <h3 class="card-title">標題</h3>
+    <div class="card-tools">
+      <button class="btn btn-tool" data-lte-toggle="card-collapse" aria-label="收合卡片">
+        <i data-lte-icon="expand" class="bi bi-dash-lg"></i>
+        <i data-lte-icon="collapse" class="bi bi-plus-lg"></i>
+      </button>
+    </div>
+  </div>
+  <div class="card-body">卡片內容</div>
+</div>
+```
+
+PushMenu、CardWidget、Treeview 和 SidebarSearch 使用事件委派，因此頁面載入後才動態加入的元素也能正常運作。
+
+### 2. 程式化 API（命令式）
+
+若要從自己的程式控制外掛，例如登入成功後自動開啟側邊欄，或切換頁面時展開卡片，可以取得資料 API 已建立的實例，也可以自行建立實例（自 4.1 版起支援）。
+
+```js
+import { PushMenu, CardWidget } from "admin-lte"
+
+// 取得資料 API 已建立的側邊欄實例
+const sidebar = document.querySelector(".app-sidebar")
+PushMenu.getInstance(sidebar)?.expand()
+
+// 取得既有卡片實例，若不存在就建立
+const card = document.querySelector("#chart-card")
+CardWidget.getOrCreateInstance(card).maximize()
+```
+
+若使用 UMD 套件（不需要建置工具），也可以透過全域的 `window.adminlte` 存取：
+
+```html
+<script>
+  adminlte.PushMenu.getInstance(document.querySelector(".app-sidebar"))?.expand()
+</script>
+```
+
+## 元件生命週期
+
+每個元件都遵循類似 Bootstrap 的介面：
+
+- `Component.getInstance(element)`：取得元素目前的實例；不存在時回傳 `null`。
+- `Component.getOrCreateInstance(element, config?)`：重用現有實例，或建立新實例。設定只會在建立時套用。
+- `instance.dispose()`：解除實例註冊；之後 `getInstance()` 會回傳 `null`。
+
+每個元素只會保留一個實例，登錄資料使用 WeakMap 管理。資料 API 使用 document 層級的事件委派，因此透過 AJAX、Turbo Frames 等方式插入的切換按鈕通常不需要重新初始化。
+
+## 監聽外掛事件
+
+每個外掛都會在自己的根元素上派發會冒泡的 CustomEvent。你可以在元素本身監聽，也可以在 document 上集中監聽。
+
+帶有「執行前」語意的事件可以取消；呼叫 `preventDefault()` 就能阻止動作。
+
+```js
+document.addEventListener("expanded.lte.card-widget", (event) => {
+  console.log("卡片已展開：", event.target)
+})
+
+// 使用者未確認前，阻止卡片移除
+document.addEventListener("remove.lte.card-widget", (event) => {
+  if (!confirm("確定要移除此卡片嗎？")) {
+    event.preventDefault()
+  }
+})
+```
+
+## 事件名稱參考
+
+| 外掛 | 執行前事件（可取消） | 完成後事件 | 用途 |
+|---|---|---|---|
+| PushMenu | `open.lte.push-menu`、`collapse.lte.push-menu` | `opened.lte.push-menu`、`collapsed.lte.push-menu` | 側邊欄展開或收合 |
+| Treeview | `expand.lte.treeview`、`collapse.lte.treeview` | `expanded.lte.treeview`、`collapsed.lte.treeview` | 子選單展開或收合 |
+| Treeview | — | `load.lte.treeview` | 偵測載入時已展開的子選單 |
+| CardWidget | `expand.lte.card-widget`、`collapse.lte.card-widget`、`remove.lte.card-widget` | `expanded`、`collapsed`、`removed` 等對應事件 | 卡片展開、收合或移除 |
+| CardWidget | — | `maximized.lte.card-widget`、`minimized.lte.card-widget` | 卡片最大化或還原 |
+| DirectChat | — | `expanded.lte.direct-chat`、`collapsed.lte.direct-chat` | 聯絡人面板開啟或關閉 |
+| FullScreen | — | `maximized.lte.fullscreen`、`minimized.lte.fullscreen` | 進入或離開全螢幕 |
+| SidebarSearch | — | `filtered.lte.sidebar-search` | 選單篩選完成，詳細資料位於 `event.detail` |
+| ColorMode | — | `changed.lte.color-mode` | 主題變更，事件詳細資料包含 theme 和 resolved |
+
+所有事件都會冒泡。動畫類動作的完成後事件會在動畫結束時觸發，而不是動畫開始時。
+
+## 使用資料屬性設定外掛
+
+部分外掛會從目標元素的 `data-*` 屬性讀取設定，例如：
+
+```html
+<!-- Treeview：允許同時展開多個子選單 -->
+<ul class="nav sidebar-menu" data-lte-toggle="treeview" data-accordion="false">…</ul>
+
+<!-- Treeview：自訂動畫速度 -->
+<ul class="nav sidebar-menu" data-lte-toggle="treeview" data-animation-speed="150">…</ul>
+```
+
+請依各外掛的專屬文件確認可用屬性、預設值與事件名稱。
